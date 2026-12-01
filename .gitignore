@@ -5,3 +5,7 @@ node_modules
 
 .vercel
 .env*
+!.env.example
+.pgdata/
+.pgdata.log
+tsconfig.tsbuildinfo
