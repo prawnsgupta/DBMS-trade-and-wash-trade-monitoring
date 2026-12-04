@@ -1,0 +1,428 @@
+
+== N1  Collections and document counts
+case_files: 7
+audit_events: 24
+
+== N2  CREATE: insertOne and insertMany (flexible schema: documents differ in shape)
+[
+  {
+    trader: 'Harbor Point LLC',
+    reason: 'wash ring',
+    added: ISODate('2026-12-04T09:10:39.008Z'),
+    tags: [
+      'ring',
+      'tsla'
+    ]
+  },
+  {
+    trader: 'Atlas Quant',
+    reason: 'cancel spike',
+    added: ISODate('2026-12-04T09:10:39.024Z'),
+    cancels: {
+      count: 6,
+      window_s: 45
+    }
+  },
+  {
+    trader: 'Cedar Ridge Trading',
+    reason: 'self trade',
+    added: ISODate('2026-12-04T09:10:39.024Z'),
+    tags: [
+      'aapl'
+    ]
+  }
+]
+
+== N3  READ: find with a filter
+[
+  {
+    _id: 'ALERT-6',
+    rule_code: 'CANCEL_SPIKE',
+    symbol: 'MSFT'
+  },
+  {
+    _id: 'ALERT-3',
+    rule_code: 'SELF_TRADE',
+    symbol: 'AAPL'
+  },
+  {
+    _id: 'ALERT-4',
+    rule_code: 'SELF_TRADE',
+    symbol: 'AAPL'
+  },
+  {
+    _id: 'ALERT-5',
+    rule_code: 'SELF_TRADE',
+    symbol: 'AAPL'
+  },
+  {
+    _id: 'ALERT-1',
+    rule_code: 'WASH_CYCLE',
+    symbol: 'NVDA'
+  },
+  {
+    _id: 'ALERT-2',
+    rule_code: 'WASH_CYCLE',
+    symbol: 'NVDA'
+  },
+  {
+    _id: 'ALERT-11',
+    rule_code: 'WASH_RING',
+    symbol: 'TSLA'
+  }
+]
+
+== N4  READ: projection, sort and limit
+[
+  {
+    alert_id: 11,
+    metric: {
+      value: 150
+    },
+    rule_code: 'WASH_RING'
+  },
+  {
+    alert_id: 6,
+    metric: {
+      value: 5
+    },
+    rule_code: 'CANCEL_SPIKE'
+  },
+  {
+    alert_id: 5,
+    metric: {
+      value: 25
+    },
+    rule_code: 'SELF_TRADE'
+  }
+]
+
+== N5  Comparison and logical operators: $gte, $in, $or
+[
+  {
+    _id: 'ALERT-3',
+    metric: {
+      ratio: 25
+    },
+    rule_code: 'SELF_TRADE'
+  },
+  {
+    _id: 'ALERT-4',
+    metric: {
+      ratio: 12.5
+    },
+    rule_code: 'SELF_TRADE'
+  },
+  {
+    _id: 'ALERT-5',
+    metric: {
+      ratio: 12.5
+    },
+    rule_code: 'SELF_TRADE'
+  },
+  {
+    _id: 'ALERT-11',
+    metric: {
+      ratio: 1.5
+    },
+    rule_code: 'WASH_RING'
+  }
+]
+
+== N6  Query inside embedded documents and arrays (dot notation)
+[
+  {
+    _id: 'ALERT-1',
+    accounts: [
+      {
+        trader_name: 'Northstar Capital'
+      },
+      {
+        trader_name: 'Northstar Arbitrage'
+      }
+    ]
+  },
+  {
+    _id: 'ALERT-2',
+    accounts: [
+      {
+        trader_name: 'Northstar Capital'
+      },
+      {
+        trader_name: 'Northstar Arbitrage'
+      }
+    ]
+  }
+]
+
+== N7  $elemMatch: case files with an active restriction
+[
+  {
+    _id: 'ALERT-5',
+    restrictions: [
+      {
+        restriction_id: 7,
+        account_id: 4,
+        reason: 'Self-trade surveillance rule',
+        active: true,
+        created_at: ISODate('2026-12-03T07:58:28.613Z'),
+        lifted_at: null,
+        lift_note: null
+      }
+    ]
+  },
+  {
+    _id: 'ALERT-6',
+    restrictions: [
+      {
+        restriction_id: 8,
+        account_id: 5,
+        reason: 'Rolling cancel burst threshold exceeded',
+        active: true,
+        created_at: ISODate('2026-12-03T07:59:04.321Z'),
+        lifted_at: null,
+        lift_note: null
+      }
+    ]
+  },
+  {
+    _id: 'ALERT-11',
+    restrictions: [
+      {
+        restriction_id: 16,
+        account_id: 7,
+        reason: 'Wash ring: 3-account loop across 3 entity groups',
+        active: true,
+        created_at: ISODate('2026-12-04T08:13:16.808Z'),
+        lifted_at: null,
+        lift_note: null
+      }
+    ]
+  }
+]
+
+== N8  $exists: case files that contain a wash ring
+[
+  {
+    _id: 'ALERT-11',
+    ring: {
+      members: [
+        'Osprey Holdings',
+        'Harbor Point LLC',
+        'Quill Street Partners'
+      ],
+      entity_groups: [
+        'HARBOR',
+        'OSPREY',
+        'QUILL'
+      ]
+    }
+  }
+]
+
+== N9  UPDATE: $set, $inc and $push on the scratch collection
+[
+  {
+    trader: 'Harbor Point LLC',
+    tags: [
+      'ring',
+      'tsla',
+      'reviewed-2026'
+    ]
+  },
+  {
+    trader: 'Atlas Quant',
+    cancels: {
+      count: 7,
+      window_s: 45
+    },
+    reviewed: true,
+    tags: [
+      'reviewed-2026'
+    ]
+  },
+  {
+    trader: 'Cedar Ridge Trading',
+    tags: [
+      'aapl',
+      'reviewed-2026'
+    ]
+  }
+]
+
+== N10 DELETE: deleteOne
+{
+  acknowledged: true,
+  deletedCount: 1
+}
+remaining: 2
+
+== N11 Aggregation $group: alerts per rule, with open count
+[
+  {
+    _id: 'SELF_TRADE',
+    alerts: 3,
+    open: 3
+  },
+  {
+    _id: 'WASH_CYCLE',
+    alerts: 2,
+    open: 2
+  },
+  {
+    _id: 'CANCEL_SPIKE',
+    alerts: 1,
+    open: 1
+  },
+  {
+    _id: 'WASH_RING',
+    alerts: 1,
+    open: 1
+  }
+]
+
+== N12 Aggregation $unwind: traders that appear in the most case files
+[
+  {
+    _id: 'Cedar Ridge Trading',
+    cases: 3,
+    rules: [
+      'SELF_TRADE'
+    ]
+  },
+  {
+    _id: 'Northstar Capital',
+    cases: 2,
+    rules: [
+      'WASH_CYCLE'
+    ]
+  },
+  {
+    _id: 'Northstar Arbitrage',
+    cases: 2,
+    rules: [
+      'WASH_CYCLE'
+    ]
+  },
+  {
+    _id: 'Harbor Point LLC',
+    cases: 1,
+    rules: [
+      'WASH_RING'
+    ]
+  },
+  {
+    _id: 'Osprey Holdings',
+    cases: 1,
+    rules: [
+      'WASH_RING'
+    ]
+  }
+]
+
+== N13 Aggregation $lookup (join): open case files with their audit timeline
+[
+  {
+    _id: 'ALERT-6',
+    rule_code: 'CANCEL_SPIKE',
+    events: 2
+  },
+  {
+    _id: 'ALERT-3',
+    rule_code: 'SELF_TRADE',
+    events: 3
+  },
+  {
+    _id: 'ALERT-4',
+    rule_code: 'SELF_TRADE',
+    events: 3
+  },
+  {
+    _id: 'ALERT-5',
+    rule_code: 'SELF_TRADE',
+    events: 2
+  },
+  {
+    _id: 'ALERT-1',
+    rule_code: 'WASH_CYCLE',
+    events: 5
+  },
+  {
+    _id: 'ALERT-2',
+    rule_code: 'WASH_CYCLE',
+    events: 5
+  },
+  {
+    _id: 'ALERT-11',
+    rule_code: 'WASH_RING',
+    events: 4
+  }
+]
+
+== N14 Time-based aggregation on the audit log: events per type per day
+[
+  {
+    _id: {
+      type: 'ACCOUNT_RESTRICTED',
+      day: '2026-12-04'
+    },
+    n: 3
+  },
+  {
+    _id: {
+      type: 'ALERT_RAISED',
+      day: '2026-12-04'
+    },
+    n: 1
+  },
+  {
+    _id: {
+      type: 'ACCOUNT_RESTRICTED',
+      day: '2026-12-03'
+    },
+    n: 8
+  },
+  {
+    _id: {
+      type: 'RESTRICTION_LIFTED',
+      day: '2026-12-03'
+    },
+    n: 6
+  },
+  {
+    _id: {
+      type: 'ALERT_RAISED',
+      day: '2026-12-03'
+    },
+    n: 6
+  }
+]
+
+== N15 distinct and countDocuments
+[
+  'AAPL',
+  'MSFT',
+  'NVDA',
+  'TSLA'
+]
+open case files: 7
+
+== N16 Indexes and query plan (explain)
+[
+  '_id_',
+  'status_rule',
+  'accounts_account_id',
+  'opened_at_desc',
+  'notes_text'
+]
+winning plan stage: FETCH / IXSCAN on index status_rule
+
+== N17 Text search over investigator notes and resolution notes
+[
+  {
+    _id: 'ALERT-11',
+    score: 1.1
+  }
+]
+
+Done.

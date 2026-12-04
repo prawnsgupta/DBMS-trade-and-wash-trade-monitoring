@@ -1,0 +1,1904 @@
+<!DOCTYPE html><html><head><meta charset='utf-8'><title>Sentinel Report</title><style>
+@page { size: A4; margin: 18mm 16mm 18mm 16mm; }
+body { font-family: 'Times New Roman', serif; font-size: 11.5pt; line-height: 1.45; color: #111; }
+h1 { font-size: 20pt; border-bottom: 2px solid #222; padding-bottom: 4px; margin-top: 26px; page-break-before: always; }
+h1:first-of-type { page-break-before: avoid; }
+h2 { font-size: 15pt; margin-top: 22px; border-bottom: 1px solid #999; padding-bottom: 2px; }
+h3 { font-size: 12.5pt; margin-top: 16px; }
+table { border-collapse: collapse; width: 100%; margin: 8px 0 14px; font-size: 9.8pt; page-break-inside: auto; }
+tr { page-break-inside: avoid; }
+th, td { border: 1px solid #777; padding: 4px 6px; vertical-align: top; text-align: left; }
+th { background: #e8ecf4; }
+code { font-family: Consolas, monospace; font-size: 9.5pt; background: #f2f2f2; padding: 0 2px; }
+pre { background: #f5f5f5; border: 1px solid #ccc; padding: 8px 10px; font-size: 8.8pt; line-height: 1.35; white-space: pre-wrap; page-break-inside: avoid; }
+pre code { background: none; padding: 0; }
+blockquote { border-left: 4px solid #3b5bdb; margin: 10px 0; padding: 4px 12px; background: #f1f4ff; }
+img { max-width: 100%; display: block; margin: 10px auto; border: 1px solid #ddd; page-break-inside: avoid; }
+td img { margin: 2px auto; }
+.cover { text-align: center; padding-top: 120px; page-break-after: always; }
+.cover h1 { border: none; font-size: 30pt; page-break-before: avoid; }
+.cover p { font-size: 13pt; }
+hr { border: none; border-top: 1px solid #bbb; }
+</style></head><body><div class="cover">
+<p>Department of Computer Science and Engineering<br>R. V. College of Engineering, Bengaluru</p>
+<p style="margin-top:50px">Database Management Systems Lab (CD252IA)</p>
+<h1>SENTINEL</h1>
+<p style="font-size:16pt">Trade and Wash-Trade Surveillance Engine</p>
+<p style="margin-top:40px">PostgreSQL · MongoDB · Retrieval-Augmented Generation</p>
+<p style="margin-top:90px">Submitted by: ______________________ &nbsp; USN: ______________</p>
+<p>Under the guidance of: ______________________</p>
+</div><h1>SENTINEL — Trade and Wash-Trade Surveillance Engine</h1>
+<h3>Database Management Systems Lab (CD252IA) · Project Report and Viva Guide · Department of CSE, RVCE</h3>
+<blockquote>
+<p><strong>How to use this document.</strong> Part A is the project report, written section by section against the 11 evaluation components. Part B is your preparation: how to run everything, how to execute SQL and NoSQL queries live, the demo script, and likely viva questions with answers. Diagrams are in <code>docs/diagrams/</code>, screenshots and query outputs in <code>docs/screens/</code>.</p>
+</blockquote>
+<hr />
+<h2>0. Rubric map — where each evaluation component is covered</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Component (marks)</th>
+<th>Covered in</th>
+<th>Evidence in the project</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Synopsis: literature survey, problem statement, file (5)</td>
+<td>§1</td>
+<td>This report</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Requirement specification: SW/HW, functional and non-functional (5)</td>
+<td>§2</td>
+<td><code>package.json</code>, <code>scripts/db.ps1</code>, <code>scripts/mongo.ps1</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>ER diagram and schema (6 + 4 viva)</td>
+<td>§3</td>
+<td><code>docs/diagrams/er-diagram.png</code>, <code>relational-schema.png</code>, <code>schema.sql</code>, <code>ring.sql</code>, <code>constraints.sql</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>Test: query write-up (5), SQL execution (10), NoSQL execution (5)</td>
+<td>§6, Part B</td>
+<td><code>sql/queries.sql</code> (19 queries), <code>nosql/queries.js</code> (17 queries), SQL and NoSQL pages</td>
+</tr>
+<tr>
+<td>5</td>
+<td>DFD levels 0, 1, 2 (6 + 4 viva)</td>
+<td>§4</td>
+<td><code>dfd-level0.png</code>, <code>dfd-level1.png</code>, <code>dfd-level2-detect.png</code></td>
+</tr>
+<tr>
+<td>6</td>
+<td>Normalization 1NF–BCNF (6 + 4 viva)</td>
+<td>§5</td>
+<td><code>normalization.png</code>, <code>constraints.sql</code></td>
+</tr>
+<tr>
+<td>7</td>
+<td>Midterm report (20)</td>
+<td>§1–§5</td>
+<td>This report</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Forms, security and validation (6 + 4 viva)</td>
+<td>§7</td>
+<td>Alerts, Rules, SQL, NoSQL pages; API validation; DB constraints; roles</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Demo and draft report, SQL + NoSQL integration (30)</td>
+<td>§8, Part B demo script</td>
+<td>Running app, 10 pages</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Innovative experiment: societal concern, recent trends, automation (10)</td>
+<td>§9</td>
+<td>Wash-ring graph detection, RAG assistant, triggers</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Demo and final report formatting (10)</td>
+<td>Whole document</td>
+<td>Printable PDF/DOCX in <code>docs/</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h1>PART A — PROJECT REPORT</h1>
+<h2>1. Synopsis</h2>
+<h3>1.1 Introduction</h3>
+<p>Stock markets depend on trust that prices and volumes reflect real buying and selling. <strong>Market manipulation</strong> breaks that trust. Three common forms are:</p>
+<ul>
+<li><strong>Wash trading:</strong> the same person, or people acting together, is on both sides of a trade. Nothing really changes hands, but the market sees fake volume.</li>
+<li><strong>Self-trading:</strong> one account buys from itself — the simplest wash trade.</li>
+<li><strong>Spoofing / layering:</strong> placing many orders with no intention to execute them, then cancelling them, to mislead other traders.</li>
+</ul>
+<p>Exchanges and brokers must detect these patterns. <strong>Sentinel</strong> is a surveillance engine in which the <strong>database itself enforces the controls</strong>: PostgreSQL triggers check every order and trade the moment it is written, raise alerts, restrict offending accounts and keep a tamper-proof audit trail. A MongoDB document store holds investigation case files, and a local AI assistant (RAG) answers questions about the data.</p>
+<h3>1.2 Literature survey and study of existing systems</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Work</th>
+<th>What it contributes</th>
+<th>Limitation that Sentinel addresses</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong>SEBI (PFUTP) Regulations, 2003</strong> — Prohibition of Fraudulent and Unfair Trade Practices relating to the Securities Market</td>
+<td>Indian law prohibiting manipulative, synchronised and wash trades</td>
+<td>Defines the offence but not how to detect it in real time</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>US Securities Exchange Act 1934, §9(a)(1)</strong>; <strong>Commodity Exchange Act §4c(a)</strong></td>
+<td>Prohibit wash sales and matched orders</td>
+<td>Same: legal definition only</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>EU Market Abuse Regulation (MAR), No. 596/2014</strong></td>
+<td>Requires trading venues to run surveillance and report suspicious orders</td>
+<td>Requires surveillance; leaves implementation to firms</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>Commercial surveillance platforms</strong> (e.g. Nasdaq SMARTS, NICE Actimize)</td>
+<td>Rule-based alerting over trade feeds</td>
+<td>Proprietary and costly; rules run in an application layer after the data is stored, so a failure between storing and checking leaves trades unchecked</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>Cao, Li, Coleman, Belatreche, McGinnity (2016)</strong>, "Detecting wash trade in financial market using digraphs and dynamic programming", IEEE Trans. Neural Networks and Learning Systems</td>
+<td>Models trades as a directed graph; wash trades appear as cycles</td>
+<td>Offline analysis, not enforced at write time</td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>Victor &amp; Weintraud (2021)</strong>, "Detecting and Quantifying Wash Trading on Decentralized Cryptocurrency Exchanges", The Web Conference (WWW)</td>
+<td>Finds groups of accounts trading in cycles whose net position change is close to zero</td>
+<td>Offline, on blockchain data; no enforcement</td>
+</tr>
+<tr>
+<td>7</td>
+<td><strong>Cong, Li, Tang, Yang</strong>, "Crypto Wash Trading" (NBER working paper 2021; Management Science 2023)</td>
+<td>Shows wash trading inflates reported volume on unregulated exchanges heavily</td>
+<td>Statistical detection after the fact</td>
+</tr>
+<tr>
+<td>8</td>
+<td><strong>Widom &amp; Ceri (1996)</strong>, <em>Active Database Systems: Triggers and Rules for Advanced Database Processing</em></td>
+<td>Event–condition–action rules inside the DBMS</td>
+<td>General theory; we apply it to market surveillance</td>
+</tr>
+<tr>
+<td>9</td>
+<td><strong>Lewis et al. (2020)</strong>, "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks", NeurIPS</td>
+<td>RAG: retrieve documents, then generate an answer from them</td>
+<td>Usually uses a separate vector database; we keep retrieval inside PostgreSQL</td>
+</tr>
+<tr>
+<td>10</td>
+<td><strong>Cormack, Clarke, Büttcher (2009)</strong>, "Reciprocal Rank Fusion outperforms Condorcet and individual rank learning methods", SIGIR</td>
+<td>Simple way to merge two rankings</td>
+<td>Used here to merge vector and keyword search</td>
+</tr>
+</tbody>
+</table>
+<p><em>Check the exact bibliographic details (volume, pages) of items 5–10 before final printing.</em></p>
+<p><strong>Limitations of existing systems found in the survey</strong>
+1. Checks run <strong>after</strong> data is stored, in application code — a crash or bug between "store" and "check" lets a manipulative trade through unchecked.
+2. Detection of wash trading depends on <strong>declared ownership</strong> (same account or same group). Colluding traders use accounts that look unrelated.
+3. Audit records can often be edited or deleted by a privileged user.
+4. Investigators must write SQL or read raw tables to understand an alert.</p>
+<h3>1.3 Problem statement</h3>
+<blockquote>
+<p><strong>Design and implement a database-centric trade surveillance system in which PostgreSQL itself validates every order, detects self-trades, linked-entity wash trades, cancellation spikes and collusive wash rings between apparently unrelated accounts in real time, automatically restricts offending accounts inside the same transaction, preserves an immutable audit trail, and supports investigation through SQL, a MongoDB document store and a natural-language assistant grounded in the database.</strong></p>
+</blockquote>
+<h3>1.4 Objectives</h3>
+<ol>
+<li>Model accounts, instruments, orders, executions, rules, alerts and restrictions in a normalised relational schema with full integrity constraints.</li>
+<li>Enforce surveillance rules with <strong>triggers and stored functions</strong>, so no trade can bypass them.</li>
+<li>Use <strong>window functions</strong> for rolling time-window detection and a <strong>recursive CTE</strong> for graph-based wash-ring detection.</li>
+<li>Guarantee <strong>atomicity</strong>: a trade, its alert and the account restriction commit or roll back together.</li>
+<li>Keep execution, alert and restriction history <strong>immutable</strong>.</li>
+<li>Provide a <strong>NoSQL (MongoDB)</strong> case-file store with aggregation queries for investigators.</li>
+<li>Provide a <strong>RAG assistant</strong> that answers questions with citations, running entirely locally.</li>
+<li>Provide a web interface for simulation, review, rule configuration and live SQL/NoSQL querying.</li>
+</ol>
+<h3>1.5 Scope</h3>
+<p>In scope: equity order and trade surveillance for a single venue; four rules (SELF_TRADE, WASH_CYCLE, CANCEL_SPIKE, WASH_RING); case management; analytics. Out of scope: a real matching engine and live market feed (the simulator generates realistic events), multi-venue surveillance, user login.</p>
+<hr />
+<h2>2. Requirement Specification</h2>
+<h3>2.1 Hardware requirements</h3>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Minimum</th>
+<th>Used / recommended</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Processor</td>
+<td>64-bit, 4 cores</td>
+<td>8+ cores</td>
+</tr>
+<tr>
+<td>RAM</td>
+<td>8 GB (without the AI assistant: 4 GB)</td>
+<td>16 GB</td>
+</tr>
+<tr>
+<td>Storage</td>
+<td>10 GB free (AI models ≈ 5.2 GB, MongoDB image ≈ 0.8 GB)</td>
+<td>SSD</td>
+</tr>
+<tr>
+<td>GPU</td>
+<td>Not required</td>
+<td>NVIDIA RTX 4060 Laptop, 8 GB — speeds up the local LLM</td>
+</tr>
+<tr>
+<td>Network</td>
+<td>Only for first-time downloads</td>
+<td>Runs fully offline afterwards</td>
+</tr>
+</tbody>
+</table>
+<h3>2.2 Software requirements</h3>
+<table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Software</th>
+<th>Version</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>OS</td>
+<td>Windows 10/11 (also Linux/macOS)</td>
+<td>—</td>
+<td>Host</td>
+</tr>
+<tr>
+<td>RDBMS</td>
+<td><strong>PostgreSQL</strong></td>
+<td>18 (16+ works)</td>
+<td>System of record, triggers, functions, views</td>
+</tr>
+<tr>
+<td>NoSQL</td>
+<td><strong>MongoDB</strong> (Docker image <code>mongo:7</code>)</td>
+<td>7</td>
+<td>Case files and audit log</td>
+</tr>
+<tr>
+<td>Container</td>
+<td>Docker Desktop</td>
+<td>4.x / Engine 29</td>
+<td>Runs MongoDB</td>
+</tr>
+<tr>
+<td>Runtime</td>
+<td>Node.js / npm</td>
+<td>22 / 10</td>
+<td>Web server</td>
+</tr>
+<tr>
+<td>Framework</td>
+<td>Next.js (App Router), React</td>
+<td>16.4 / 19</td>
+<td>Pages and API routes</td>
+</tr>
+<tr>
+<td>Language</td>
+<td>TypeScript</td>
+<td>5.7</td>
+<td>Type-safe code</td>
+</tr>
+<tr>
+<td>Styling</td>
+<td>Tailwind CSS</td>
+<td>3.4</td>
+<td>User interface</td>
+</tr>
+<tr>
+<td>DB drivers</td>
+<td><code>pg</code>, <code>mongodb</code></td>
+<td>8 / 6</td>
+<td>Database access</td>
+</tr>
+<tr>
+<td>AI runtime</td>
+<td>Ollama with <code>llama3.1:8b</code> and <code>nomic-embed-text</code></td>
+<td>—</td>
+<td>Local LLM and embeddings for RAG</td>
+</tr>
+<tr>
+<td>Tools</td>
+<td>psql, mongosh, pgAdmin (optional), Git/GitHub, VS Code, Chrome/Edge</td>
+<td>—</td>
+<td>Development and demo</td>
+</tr>
+</tbody>
+</table>
+<h3>2.3 Functional requirements</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Requirement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FR1</td>
+<td>Store accounts with entity group and status (Active / Restricted).</td>
+</tr>
+<tr>
+<td>FR2</td>
+<td>Store instruments with tick size, lot size and active flag.</td>
+</tr>
+<tr>
+<td>FR3</td>
+<td>Accept orders; <strong>reject</strong> orders from restricted accounts or for inactive/unknown instruments.</td>
+</tr>
+<tr>
+<td>FR4</td>
+<td>Record executions linking a buy order and a sell order.</td>
+</tr>
+<tr>
+<td>FR5</td>
+<td>Detect <strong>self-trades</strong> (same account on both sides).</td>
+</tr>
+<tr>
+<td>FR6</td>
+<td>Detect <strong>linked-entity wash cycles</strong>: rolling volume within an entity group over a time window.</td>
+</tr>
+<tr>
+<td>FR7</td>
+<td>Detect <strong>cancellation spikes</strong> in a rolling window.</td>
+</tr>
+<tr>
+<td>FR8</td>
+<td>Detect <strong>wash rings</strong>: closed trading loops across unrelated accounts with near-zero net position change.</td>
+</tr>
+<tr>
+<td>FR9</td>
+<td>On a violation, create an alert, restrict the account(s) and cancel their open orders — in the same transaction.</td>
+</tr>
+<tr>
+<td>FR10</td>
+<td>Let compliance staff resolve alerts and lift restrictions, each with a mandatory note.</td>
+</tr>
+<tr>
+<td>FR11</td>
+<td>Let compliance staff change rule windows, thresholds and enable/disable rules, with validation.</td>
+</tr>
+<tr>
+<td>FR12</td>
+<td>Block UPDATE/DELETE of executions and DELETE of alerts, restrictions and rings (audit trail).</td>
+</tr>
+<tr>
+<td>FR13</td>
+<td>Show live dashboard counts, order/execution feed and account states.</td>
+</tr>
+<tr>
+<td>FR14</td>
+<td>Browse every table with columns, constraints, indexes and triggers.</td>
+</tr>
+<tr>
+<td>FR15</td>
+<td>Run SQL with commit or dry-run (rollback) mode, and show errors with position.</td>
+</tr>
+<tr>
+<td>FR16</td>
+<td>Sync alerts into MongoDB case files and an audit log; run find/aggregate queries; add investigator notes.</td>
+</tr>
+<tr>
+<td>FR17</td>
+<td>Answer natural-language questions about the data with cited sources (RAG).</td>
+</tr>
+<tr>
+<td>FR18</td>
+<td>Simulate scenarios: normal fill, wash burst, self-trade, cancel spike, restricted account, wash ring.</td>
+</tr>
+</tbody>
+</table>
+<h3>2.4 Non-functional requirements</h3>
+<table>
+<thead>
+<tr>
+<th>Category</th>
+<th>Requirement and how it is met</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Integrity</td>
+<td>PK, FK, UNIQUE, CHECK and NOT NULL constraints; composite FKs keep redundant columns consistent</td>
+</tr>
+<tr>
+<td>Atomicity / consistency</td>
+<td>Each scenario runs in one transaction; triggers run inside it; any error rolls everything back</td>
+</tr>
+<tr>
+<td>Concurrency</td>
+<td>Row locks (<code>SELECT … FOR UPDATE</code>) in account-id order to avoid deadlocks; trigger locks the account row</td>
+</tr>
+<tr>
+<td>Auditability</td>
+<td>Immutable executions, alerts and rings enforced by triggers</td>
+</tr>
+<tr>
+<td>Security</td>
+<td>Parameterised SQL everywhere; input validation on client, API and database; consoles answer only on localhost; least-privilege roles</td>
+</tr>
+<tr>
+<td>Performance</td>
+<td>Indexes on (symbol, executed_at), partial indexes on open orders and active restrictions; rule checks take well under a millisecond on demo data (see EXPLAIN on the Diagnostics page)</td>
+</tr>
+<tr>
+<td>Privacy</td>
+<td>The AI model runs locally; no trading data leaves the machine</td>
+</tr>
+<tr>
+<td>Usability</td>
+<td>Single-page dashboard, one-click scenarios, example queries on each console</td>
+</tr>
+<tr>
+<td>Maintainability</td>
+<td>Rules stored as data (<code>surveillance_rules</code>), so thresholds change without code changes; SQL in separate files</td>
+</tr>
+<tr>
+<td>Portability</td>
+<td>Runs on Windows/Linux/macOS; MongoDB in Docker; setup scripts</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>3. ER Diagram and Relational Schema</h2>
+<h3>3.1 Entities and attributes (PK underlined in the diagram)</h3>
+<table>
+<thead>
+<tr>
+<th>Entity</th>
+<th>Attributes</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ACCOUNT</td>
+<td><strong>account_id</strong>, trader_name, entity_group, status, created_at</td>
+<td>entity_group = declared owner group</td>
+</tr>
+<tr>
+<td>INSTRUMENT</td>
+<td><strong>symbol</strong>, tick_size, lot_size, is_active</td>
+<td>e.g. NVDA, AAPL, MSFT, TSLA</td>
+</tr>
+<tr>
+<td>ORDER</td>
+<td><strong>order_id</strong>, side, price, quantity, status, created_at</td>
+<td>status OPEN / FILLED / CANCELLED</td>
+</tr>
+<tr>
+<td>EXECUTION</td>
+<td><strong>execution_id</strong>, price, quantity, executed_at</td>
+<td>A trade between a buy and a sell order</td>
+</tr>
+<tr>
+<td>SURVEILLANCE_RULE</td>
+<td><strong>rule_id</strong>, rule_code (unique), description, window_seconds, threshold_value, is_enabled, updated_at</td>
+<td>Rules are data</td>
+</tr>
+<tr>
+<td>TRADE_ALERT</td>
+<td><strong>alert_id</strong>, metric_value, threshold_value, status, resolution_note, created_at, resolved_at</td>
+<td></td>
+</tr>
+<tr>
+<td>ACCOUNT_RESTRICTION</td>
+<td><strong>restriction_id</strong>, reason, is_active, created_at, lifted_at, lift_note</td>
+<td></td>
+</tr>
+<tr>
+<td>WASH_RING</td>
+<td><strong>ring_id</strong>, ring_volume, max_net_ratio, window_seconds, detected_at</td>
+<td>Graph-detected loop</td>
+</tr>
+</tbody>
+</table>
+<h3>3.2 Relationships and cardinalities</h3>
+<table>
+<thead>
+<tr>
+<th>Relationship</th>
+<th>Between</th>
+<th>Cardinality</th>
+<th>Participation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PLACES</td>
+<td>ACCOUNT – ORDER</td>
+<td>1 : N</td>
+<td>Every order has exactly one account (total on ORDER side)</td>
+</tr>
+<tr>
+<td>FOR</td>
+<td>INSTRUMENT – ORDER</td>
+<td>1 : N</td>
+<td>Total on ORDER</td>
+</tr>
+<tr>
+<td>BUY_FILL / SELL_FILL</td>
+<td>ORDER – EXECUTION</td>
+<td>1 : N each</td>
+<td>Every execution has one buy and one sell order</td>
+</tr>
+<tr>
+<td>TRADED_IN</td>
+<td>INSTRUMENT – EXECUTION</td>
+<td>1 : N</td>
+<td>Total on EXECUTION</td>
+</tr>
+<tr>
+<td>GENERATES</td>
+<td>SURVEILLANCE_RULE – TRADE_ALERT</td>
+<td>1 : N</td>
+<td>Every alert comes from one rule</td>
+</tr>
+<tr>
+<td>FLAGS</td>
+<td>ACCOUNT – TRADE_ALERT (primary)</td>
+<td>1 : N</td>
+<td>Total on ALERT</td>
+</tr>
+<tr>
+<td>RELATES</td>
+<td>ACCOUNT – TRADE_ALERT (related)</td>
+<td>0..1 : N</td>
+<td>Partial (cancel-spike alerts have none)</td>
+</tr>
+<tr>
+<td>CAUSES</td>
+<td>TRADE_ALERT – ACCOUNT_RESTRICTION</td>
+<td>1 : N</td>
+<td>Every restriction has a source alert</td>
+</tr>
+<tr>
+<td>SUBJECT_OF</td>
+<td>ACCOUNT – ACCOUNT_RESTRICTION</td>
+<td>1 : N</td>
+<td></td>
+</tr>
+<tr>
+<td>EVIDENCED_BY</td>
+<td>TRADE_ALERT – WASH_RING</td>
+<td>1 : 1</td>
+<td>Only WASH_RING alerts have a ring</td>
+</tr>
+<tr>
+<td>MEMBER_OF</td>
+<td>WASH_RING – ACCOUNT</td>
+<td>M : N, attribute <em>position</em></td>
+<td>Mapped to table <code>wash_ring_members</code></td>
+</tr>
+</tbody>
+</table>
+<p><img alt="ER diagram (Chen notation)" src="diagrams/er-diagram.png" /></p>
+<h3>3.3 ER-to-relational mapping (the steps the examiner asks about)</h3>
+<ol>
+<li><strong>Strong entity → table</strong> with its simple attributes; the key becomes the PK (<code>accounts</code>, <code>instruments</code>, <code>orders</code>, …).</li>
+<li><strong>1:N relationship → FK on the N side</strong>: <code>orders.account_id → accounts</code>, <code>orders.symbol → instruments</code>, <code>trade_alerts.rule_code → surveillance_rules(rule_code)</code>, <code>account_restrictions.source_alert_id → trade_alerts</code>.</li>
+<li><strong>Two 1:N relationships to the same table</strong> (BUY_FILL, SELL_FILL) → two FKs: <code>executions.buy_order_id</code>, <code>executions.sell_order_id</code>.</li>
+<li><strong>Optional relationship</strong> (RELATES) → nullable FK <code>trade_alerts.related_account_id</code>.</li>
+<li><strong>1:1 relationship</strong> (EVIDENCED_BY) → FK with UNIQUE: <code>wash_rings.alert_id UNIQUE</code>.</li>
+<li><strong>M:N relationship</strong> (MEMBER_OF) → new table <code>wash_ring_members(ring_id, position, account_id)</code> whose key combines both sides; the relationship attribute <em>position</em> becomes a column.</li>
+</ol>
+<h3>3.4 Relational schema</h3>
+<pre><code>accounts(account_id PK, trader_name, entity_group, status ∈ {Active, Restricted}, created_at)
+instruments(symbol PK, tick_size &gt; 0, lot_size &gt; 0, is_active)
+orders(order_id PK, account_id FK→accounts, symbol FK→instruments, side ∈ {BUY, SELL},
+       price &gt; 0, quantity &gt; 0, status ∈ {OPEN, FILLED, CANCELLED}, created_at)
+executions(execution_id PK, symbol FK→instruments, buy_order_id FK→orders, sell_order_id FK→orders,
+       buy_account_id FK→accounts, sell_account_id FK→accounts, price &gt; 0, quantity &gt; 0, executed_at,
+       CHECK buy_order_id ≠ sell_order_id,
+       (buy_order_id, buy_account_id, symbol) FK→orders(order_id, account_id, symbol),
+       (sell_order_id, sell_account_id, symbol) FK→orders(order_id, account_id, symbol))
+surveillance_rules(rule_id PK, rule_code UNIQUE, description, window_seconds 1..86400,
+       threshold_value &gt; 0, is_enabled, updated_at)
+trade_alerts(alert_id PK, rule_code FK→surveillance_rules, primary_account_id FK→accounts,
+       related_account_id FK→accounts NULL, symbol FK→instruments NULL, metric_value, threshold_value,
+       status ∈ {OPEN, RESOLVED}, resolution_note, created_at, resolved_at,
+       CHECK (OPEN ⇒ resolved_at NULL) AND (RESOLVED ⇒ resolved_at, note NOT NULL))
+account_restrictions(restriction_id PK, account_id FK→accounts, source_alert_id FK→trade_alerts,
+       reason, is_active, created_at, lifted_at, lift_note,
+       CHECK (active ⇒ lifted_at NULL) AND (lifted ⇒ lifted_at, lift_note NOT NULL),
+       UNIQUE (account_id) WHERE is_active        -- at most one active restriction per account)
+wash_rings(ring_id PK, alert_id FK→trade_alerts UNIQUE, symbol FK→instruments, members BIGINT[],
+       entity_groups TEXT[], ring_volume &gt; 0, max_net_ratio ∈ [0,1], window_seconds, detected_at)
+wash_ring_members(ring_id FK→wash_rings, position ≥ 1, account_id FK→accounts,
+       PK (ring_id, position), UNIQUE (ring_id, account_id))
+rag_documents(doc_id PK, source_key UNIQUE, source_type, title, content, content_hash, embed_model,
+       embedding DOUBLE PRECISION[], search_tsv TSVECTOR GENERATED, updated_at)
+</code></pre>
+<p><img alt="Relational schema" src="diagrams/relational-schema.png" /></p>
+<h3>3.5 Database objects beyond tables</h3>
+<table>
+<thead>
+<tr>
+<th>Object</th>
+<th>Type</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>guard_new_order()</code> + <code>orders_preinsert_guard</code></td>
+<td>BEFORE INSERT trigger</td>
+<td>Rejects orders from restricted accounts / inactive instruments (SQLSTATE 55000)</td>
+</tr>
+<tr>
+<td><code>detect_execution_surveillance()</code></td>
+<td>AFTER INSERT trigger on executions</td>
+<td>SELF_TRADE and WASH_CYCLE (window function with RANGE frame, LAG/LEAD)</td>
+</tr>
+<tr>
+<td><code>detect_cancel_spike()</code></td>
+<td>AFTER UPDATE OF status on orders</td>
+<td>CANCEL_SPIKE rolling count</td>
+</tr>
+<tr>
+<td><code>find_wash_rings()</code></td>
+<td>SQL function, recursive CTE</td>
+<td>Finds trading cycles in the trade graph</td>
+</tr>
+<tr>
+<td><code>detect_wash_ring()</code></td>
+<td>AFTER INSERT trigger on executions</td>
+<td>WASH_RING alert and restriction</td>
+</tr>
+<tr>
+<td><code>restrict_account_for_alert()</code></td>
+<td>PL/pgSQL function</td>
+<td>Locks account, inserts restriction, sets Restricted, cancels open orders</td>
+</tr>
+<tr>
+<td><code>immutable_audit_row()</code></td>
+<td>Trigger function</td>
+<td>Blocks UPDATE/DELETE on audit tables</td>
+</tr>
+<tr>
+<td><code>wash_ring_members_fill()</code></td>
+<td>AFTER INSERT trigger on wash_rings</td>
+<td>Fills the normalised member table</td>
+</tr>
+<tr>
+<td><code>v_open_alerts</code>, <code>v_account_risk</code>, <code>inferred_links</code></td>
+<td>Views</td>
+<td>Reporting</td>
+</tr>
+<tr>
+<td><code>rag_search()</code>, <code>cosine_similarity()</code></td>
+<td>SQL functions</td>
+<td>Hybrid retrieval for the assistant</td>
+</tr>
+<tr>
+<td><code>surveillance_analyst</code>, <code>compliance_officer</code></td>
+<td>Roles</td>
+<td>Least-privilege access (DCL)</td>
+</tr>
+<tr>
+<td>12+ indexes incl. partial and GIN</td>
+<td>Indexes</td>
+<td>Speed up rule checks and search</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>4. Data Flow Diagrams</h2>
+<p><strong>Notation (Yourdon–DeMarco):</strong> circle = process, rectangle = external entity, open-ended rectangle = data store, arrow = data flow with a label.</p>
+<h3>4.1 Level 0 — context diagram</h3>
+<p>The whole system is one process. Four external entities exchange data with it:</p>
+<table>
+<thead>
+<tr>
+<th>External entity</th>
+<th>Data in</th>
+<th>Data out</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Trader / trading venue</td>
+<td>Orders, cancellations, fills</td>
+<td>Order accepted / rejected</td>
+</tr>
+<tr>
+<td>Compliance officer</td>
+<td>Rule settings, resolve and lift notes</td>
+<td>Alerts, restrictions, case files</td>
+</tr>
+<tr>
+<td>Surveillance analyst</td>
+<td>SQL / NoSQL queries, questions</td>
+<td>Query results, cited answers, ring reports</td>
+</tr>
+<tr>
+<td>Local LLM (Ollama)</td>
+<td>Embeddings, generated answer text</td>
+<td>Text to embed, prompt with retrieved context</td>
+</tr>
+</tbody>
+</table>
+<p><img alt="DFD level 0" src="diagrams/dfd-level0.png" /></p>
+<h3>4.2 Level 1 — main processes</h3>
+<table>
+<thead>
+<tr>
+<th>Process</th>
+<th>Input</th>
+<th>Output</th>
+<th>Data stores</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1.0 Validate order</td>
+<td>Order from trader</td>
+<td>Valid order / rejection</td>
+<td>reads D1 Accounts, D2 Instruments; writes D3 Orders</td>
+</tr>
+<tr>
+<td>2.0 Match &amp; record execution</td>
+<td>Valid buy and sell orders</td>
+<td>Execution event</td>
+<td>writes D3 (FILLED), D4 Executions</td>
+</tr>
+<tr>
+<td>3.0 Detect violations</td>
+<td>Execution or cancellation event</td>
+<td>Violation</td>
+<td>reads D4, D5 Rules, D1; writes D6 Alerts, D8 Wash rings</td>
+</tr>
+<tr>
+<td>4.0 Enforce restriction</td>
+<td>Violation</td>
+<td>Restriction</td>
+<td>writes D7 Restrictions, D1 (Restricted), D3 (cancel open orders)</td>
+</tr>
+<tr>
+<td>5.0 Manage cases</td>
+<td>Resolve / lift note from officer</td>
+<td>Updated alert / restriction</td>
+<td>D6, D7, D1</td>
+</tr>
+<tr>
+<td>6.0 Configure rules</td>
+<td>New window / threshold</td>
+<td>Updated rule</td>
+<td>D5</td>
+</tr>
+<tr>
+<td>7.0 Query &amp; report</td>
+<td>SQL / NoSQL query</td>
+<td>Results</td>
+<td>all stores, D10 MongoDB</td>
+</tr>
+<tr>
+<td>8.0 RAG assistant</td>
+<td>Question</td>
+<td>Cited answer</td>
+<td>D9 RAG index, all stores; Ollama</td>
+</tr>
+</tbody>
+</table>
+<p><img alt="DFD level 1" src="diagrams/dfd-level1.png" /></p>
+<h3>4.3 Level 2 — process 3.0 Detect violations</h3>
+<table>
+<thead>
+<tr>
+<th>Sub-process</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3.1 Load enabled rules</td>
+<td>Reads <code>surveillance_rules</code> where <code>is_enabled</code></td>
+</tr>
+<tr>
+<td>3.2 Self-trade check</td>
+<td>buy_account = sell_account and quantity ≥ threshold</td>
+</tr>
+<tr>
+<td>3.3 Rolling-window wash check</td>
+<td>Same entity group; <code>SUM(quantity) OVER (RANGE window PRECEDING)</code> ≥ threshold</td>
+</tr>
+<tr>
+<td>3.4 Wash-ring graph search</td>
+<td><code>find_wash_rings()</code> recursive CTE; cross-group, volume ≥ threshold, net change ≤ 10%</td>
+</tr>
+<tr>
+<td>3.5 Cancel-spike count</td>
+<td>Cancelled orders of the account in the window ≥ threshold</td>
+</tr>
+<tr>
+<td>3.6 Raise alert</td>
+<td>Inserts into <code>trade_alerts</code> (and <code>wash_rings</code>), passes the violation to 4.0</td>
+</tr>
+</tbody>
+</table>
+<p><img alt="DFD level 2 for process 3.0" src="diagrams/dfd-level2-detect.png" /></p>
+<hr />
+<h2>5. Normalization</h2>
+<h3>5.1 Functional dependencies and normal form of every relation</h3>
+<table>
+<thead>
+<tr>
+<th>Relation</th>
+<th>Candidate keys</th>
+<th>Functional dependencies</th>
+<th>1NF</th>
+<th>2NF</th>
+<th>3NF</th>
+<th>BCNF</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>accounts</td>
+<td>account_id</td>
+<td>account_id → trader_name, entity_group, status, created_at</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>instruments</td>
+<td>symbol</td>
+<td>symbol → tick_size, lot_size, is_active</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>orders</td>
+<td>order_id</td>
+<td>order_id → account_id, symbol, side, price, quantity, status, created_at</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>surveillance_rules</td>
+<td>rule_id, rule_code</td>
+<td>rule_id → all; rule_code → all</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓ (both determinants are keys)</td>
+</tr>
+<tr>
+<td>trade_alerts</td>
+<td>alert_id</td>
+<td>alert_id → all</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>account_restrictions</td>
+<td>restriction_id</td>
+<td>restriction_id → all</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>wash_ring_members</td>
+<td>(ring_id, position), (ring_id, account_id)</td>
+<td>ring_id, position → account_id; ring_id, account_id → position</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>executions (logical)</td>
+<td>execution_id</td>
+<td>execution_id → all; <strong>buy_order_id → buy_account_id, symbol; sell_order_id → sell_account_id, symbol</strong></td>
+<td>✓</td>
+<td>✓</td>
+<td>✗ transitive</td>
+<td>✗</td>
+</tr>
+<tr>
+<td>wash_rings.members</td>
+<td>ring_id, alert_id</td>
+<td>array column</td>
+<td>✗ strictly</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<h3>5.2 Step by step</h3>
+<ul>
+<li><strong>1NF</strong> (atomic values, no repeating groups): every column holds one value. Two PostgreSQL array columns are the exceptions, handled below.</li>
+<li><strong>2NF</strong> (no partial dependency on part of a composite key): every table except <code>wash_ring_members</code> has a single-column key, so partial dependency is impossible. In <code>wash_ring_members</code>, <code>account_id</code> depends on the whole key (ring_id, position). ✓</li>
+<li><strong>3NF</strong> (no transitive dependency of a non-key attribute on the key through another non-key attribute): holds everywhere except <code>executions</code>, where <code>execution_id → buy_order_id → buy_account_id</code> (and <code>symbol</code>).</li>
+<li><strong>BCNF</strong> (every determinant is a candidate key): holds for every relation except <code>executions</code>, because <code>buy_order_id</code> is a determinant but not a key — one order can be filled by several executions (partial fills).</li>
+</ul>
+<h3>5.3 Decomposition of executions to BCNF</h3>
+<pre><code>executions_bcnf(execution_id PK, buy_order_id FK→orders, sell_order_id FK→orders, price, quantity, executed_at)
+orders(order_id PK, account_id, symbol, …)      -- already holds order_id → account_id, symbol
+</code></pre>
+<ul>
+<li><strong>Lossless join:</strong> the common attribute <code>order_id</code> is a key of <code>orders</code>.</li>
+<li><strong>Dependency preserving:</strong> every FD is inside one of the two relations.</li>
+</ul>
+<h3>5.4 Why the physical table keeps the extra columns — controlled denormalisation</h3>
+<p>The rule triggers scan executions by <code>(symbol, executed_at)</code> and by account on every trade. Keeping <code>buy_account_id</code>, <code>sell_account_id</code> and <code>symbol</code> in <code>executions</code> avoids two joins per check. The usual risk of redundancy is anomalies; here they cannot happen:</p>
+<ol>
+<li><strong>No update anomaly</strong> — executions are immutable (a trigger blocks UPDATE and DELETE).</li>
+<li><strong>No inconsistency on insert</strong> — composite foreign keys <code>(buy_order_id, buy_account_id, symbol) → orders(order_id, account_id, symbol)</code> (and the same for the sell side) make the database reject an execution whose account or symbol disagrees with its order. Added in <code>constraints.sql</code>.</li>
+<li><strong>No deletion anomaly</strong> — deleting is blocked.</li>
+</ol>
+<p>So the <strong>logical design is in BCNF</strong> and the <strong>physical design is a documented, constraint-guarded denormalisation for performance</strong>. This is the answer to give in the viva.</p>
+<h3>5.5 Array columns and 1NF</h3>
+<ul>
+<li><code>wash_rings.members</code> (ordered account list) is kept as a snapshot used for fast duplicate checks with GIN-indexed <code>@&gt;</code> / <code>&lt;@</code>. The <strong>normalised</strong> relation is <code>wash_ring_members(ring_id, position, account_id)</code>, filled automatically by a trigger. <code>entity_groups</code> is likewise derivable from the members.</li>
+<li><code>rag_documents.embedding</code> is a vector treated as a single value of a vector domain (like a point or a date); it is never queried by element.</li>
+</ul>
+<p><img alt="Functional dependencies of executions and the BCNF decomposition" src="diagrams/normalization.png" /></p>
+<hr />
+<h2>6. Queries — SQL and NoSQL (Component 4: TEST)</h2>
+<p>All queries are saved in files and can be run in one go or one at a time. Outputs of a full run are in <code>docs/screens/sql-run.txt</code> and <code>docs/screens/nosql-run.txt</code>.</p>
+<h3>6.1 SQL query set — <code>sql/queries.sql</code> (PostgreSQL)</h3>
+<table>
+<thead>
+<tr>
+<th>Q</th>
+<th>Concept tested</th>
+<th>Query (short form)</th>
+<th>What it shows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Q1</td>
+<td>Catalog / DDL</td>
+<td><code>SELECT table_name FROM information_schema.tables WHERE table_schema='public'</code></td>
+<td>All tables exist</td>
+</tr>
+<tr>
+<td>Q2</td>
+<td>WHERE, ORDER BY</td>
+<td><code>SELECT … FROM accounts WHERE status='Active' ORDER BY trader_name</code></td>
+<td>Active accounts</td>
+</tr>
+<tr>
+<td>Q3</td>
+<td>LIKE, IN</td>
+<td><code>WHERE trader_name LIKE 'North%' OR entity_group IN ('ATLAS','CEDAR')</code></td>
+<td>Pattern search</td>
+</tr>
+<tr>
+<td>Q4</td>
+<td>GROUP BY, HAVING, aggregates</td>
+<td><code>SELECT symbol, count(*), SUM(quantity), AVG(price) FROM executions GROUP BY symbol HAVING SUM(quantity) &gt; 100</code></td>
+<td>Volume per instrument</td>
+</tr>
+<tr>
+<td>Q5</td>
+<td>INNER JOIN (3 tables)</td>
+<td>executions ⋈ accounts (buyer) ⋈ accounts (seller)</td>
+<td>Who traded with whom</td>
+</tr>
+<tr>
+<td>Q6</td>
+<td>LEFT OUTER JOIN</td>
+<td>accounts ⟕ orders, <code>count(o.order_id)</code></td>
+<td>Includes accounts with 0 orders</td>
+</tr>
+<tr>
+<td>Q7</td>
+<td>SELF JOIN</td>
+<td>accounts a1 ⋈ accounts a2 on same entity_group, <code>a1.id &lt; a2.id</code></td>
+<td>Declared linked pairs</td>
+</tr>
+<tr>
+<td>Q8</td>
+<td>Nested subquery, NOT IN, UNION</td>
+<td>accounts not in (buyers ∪ sellers)</td>
+<td>Accounts that never traded</td>
+</tr>
+<tr>
+<td>Q9</td>
+<td>Correlated subquery</td>
+<td><code>quantity = (SELECT MAX(...) WHERE o2.account_id = o.account_id)</code></td>
+<td>Largest order per account</td>
+</tr>
+<tr>
+<td>Q10</td>
+<td>EXISTS</td>
+<td>accounts with an OPEN alert</td>
+<td></td>
+</tr>
+<tr>
+<td>Q11</td>
+<td>INTERSECT, EXCEPT</td>
+<td>buyers ∩ sellers; buyers − sellers</td>
+<td>Set operations</td>
+</tr>
+<tr>
+<td>Q12</td>
+<td>CASE</td>
+<td>HIGH / MEDIUM / LOW severity from metric vs threshold</td>
+<td></td>
+</tr>
+<tr>
+<td>Q13</td>
+<td>Views</td>
+<td><code>v_open_alerts</code>, <code>v_account_risk</code></td>
+<td>Reporting views</td>
+</tr>
+<tr>
+<td>Q14</td>
+<td>Window functions</td>
+<td><code>SUM() OVER (PARTITION BY symbol ORDER BY executed_at RANGE BETWEEN interval '90 seconds' PRECEDING AND CURRENT ROW)</code>, <code>RANK()</code>, <code>LAG()</code></td>
+<td>The WASH_CYCLE idea</td>
+</tr>
+<tr>
+<td>Q15</td>
+<td>Recursive CTE</td>
+<td><code>find_wash_rings(symbol, from, to)</code> via <code>CROSS JOIN LATERAL</code></td>
+<td>Graph cycles</td>
+</tr>
+<tr>
+<td>Q16</td>
+<td>Trigger + transaction</td>
+<td>BEGIN; insert a self-trade; see the alert and Restricted status; ROLLBACK</td>
+<td>Atomicity, triggers</td>
+</tr>
+<tr>
+<td>Q17</td>
+<td>Constraint / trigger errors, SAVEPOINT</td>
+<td>invalid side (CHECK), restricted account (trigger), UPDATE execution (immutable), unknown account</td>
+<td>Integrity enforcement</td>
+</tr>
+<tr>
+<td>Q18</td>
+<td>DCL</td>
+<td>privileges of <code>surveillance_analyst</code>, <code>compliance_officer</code></td>
+<td>GRANT / REVOKE</td>
+</tr>
+<tr>
+<td>Q19</td>
+<td>Index use</td>
+<td><code>EXPLAIN</code> on the rolling-window lookup</td>
+<td>Index scan on <code>executions_symbol_time_idx</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Key query — rolling window (the heart of WASH_CYCLE):</strong></p>
+<pre><code class="language-sql">SELECT execution_id, symbol, executed_at, quantity,
+       SUM(quantity) OVER (PARTITION BY symbol ORDER BY executed_at
+           RANGE BETWEEN interval '90 seconds' PRECEDING AND CURRENT ROW) AS rolling_90s
+FROM executions;
+</code></pre>
+<p><em>RANGE with an interval</em> means "all rows whose time is within 90 seconds before this row" — a time-based window, not a fixed number of rows.</p>
+<p><strong>Key query — recursive graph search (the heart of WASH_RING):</strong></p>
+<pre><code class="language-sql">WITH RECURSIVE edges AS (            -- seller -&gt; buyer, per symbol, in the window
+  SELECT sell_account_id AS src, buy_account_id AS dst, SUM(quantity) AS qty
+  FROM executions WHERE symbol = 'TSLA' AND executed_at &gt; now() - interval '5 minutes'
+  GROUP BY 1, 2),
+walk AS (                            -- anchor: every edge is a path of length 1
+  SELECT src AS start, dst AS node, ARRAY[src, dst] AS path, qty AS bottleneck, 1 AS hops FROM edges
+  UNION ALL                          -- recursive step: extend the path by one edge
+  SELECT w.start, e.dst, w.path || e.dst, LEAST(w.bottleneck, e.qty), w.hops + 1
+  FROM walk w JOIN edges e ON e.src = w.node
+  WHERE w.node &lt;&gt; w.start AND w.hops &lt; 4 AND (e.dst = w.start OR e.dst &lt;&gt; ALL (w.path)))
+SELECT path, bottleneck FROM walk WHERE node = start;   -- returned to the start = a cycle
+</code></pre>
+<h3>6.2 NoSQL design (MongoDB, database <code>sentinel</code>)</h3>
+<p><strong>Why MongoDB as well as PostgreSQL?</strong> PostgreSQL is the <em>system of record</em> — it must enforce rules with ACID transactions, constraints and triggers. Investigators, however, want <strong>one self-contained document per case</strong>: the alert, every account involved, the restrictions, the ring and the evidence trades, plus free-form notes that grow over time. In SQL that is a 6-table join; in MongoDB it is one read. This is a <strong>polyglot persistence</strong> design.</p>
+<p><strong>Collection <code>case_files</code></strong> — one document per alert (<code>_id: "ALERT-&lt;n&gt;"</code>), embedding arrays:</p>
+<pre><code class="language-json">{
+  &quot;_id&quot;: &quot;ALERT-11&quot;, &quot;alert_id&quot;: 11, &quot;rule_code&quot;: &quot;WASH_RING&quot;, &quot;status&quot;: &quot;OPEN&quot;, &quot;symbol&quot;: &quot;TSLA&quot;,
+  &quot;opened_at&quot;: &quot;2026-12-04T08:13:16Z&quot;,
+  &quot;metric&quot;: { &quot;value&quot;: 150, &quot;threshold&quot;: 100, &quot;ratio&quot;: 1.5 },
+  &quot;accounts&quot;: [ { &quot;account_id&quot;: 8, &quot;trader_name&quot;: &quot;Harbor Point LLC&quot;, &quot;entity_group&quot;: &quot;HARBOR&quot;, &quot;role&quot;: &quot;primary&quot; }, … ],
+  &quot;restrictions&quot;: [ { &quot;restriction_id&quot;: 9, &quot;account_id&quot;: 8, &quot;reason&quot;: &quot;Wash ring: 3-account loop…&quot;, &quot;active&quot;: true } ],
+  &quot;ring&quot;: { &quot;members&quot;: [&quot;Osprey Holdings&quot;, &quot;Harbor Point LLC&quot;, &quot;Quill Street Partners&quot;], &quot;ring_volume&quot;: 150, &quot;max_net_ratio&quot;: 0 },
+  &quot;evidence&quot;: { &quot;executions&quot;: [ { &quot;execution_id&quot;: 22, &quot;buyer&quot;: &quot;Quill Street Partners&quot;, &quot;seller&quot;: &quot;Harbor Point LLC&quot;, &quot;quantity&quot;: 150 } ] },
+  &quot;tags&quot;: [&quot;wash_ring&quot;, &quot;tsla&quot;, &quot;cross-group&quot;, &quot;needs-review&quot;],
+  &quot;notes&quot;: [ { &quot;author&quot;: &quot;analyst&quot;, &quot;text&quot;: &quot;…possible layering…&quot;, &quot;at&quot;: &quot;…&quot; } ]
+}
+</code></pre>
+<p><strong>Collection <code>audit_events</code></strong> — append-only log; the <code>payload</code> shape differs by <code>type</code> (ALERT_RAISED, ALERT_RESOLVED, ACCOUNT_RESTRICTED, RESTRICTION_LIFTED) — the <em>flexible schema</em> advantage.</p>
+<p><strong>Indexes:</strong> <code>{status:1, rule_code:1}</code> (compound), <code>{"accounts.account_id":1}</code> (multikey on an array), <code>{opened_at:-1}</code>, text index on notes and resolution notes; <code>{at:-1}</code> and <code>{type:1, at:-1}</code> on audit_events.</p>
+<p><strong>Sync:</strong> the NoSQL page's <em>Sync from PostgreSQL</em> button (API <code>POST /api/nosql {"action":"sync"}</code>) upserts documents by key, so it is safe to repeat, and uses <code>$setOnInsert</code> so investigator notes stored only in MongoDB are never overwritten.</p>
+<h3>6.3 NoSQL query set — <code>nosql/queries.js</code> (mongosh)</h3>
+<table>
+<thead>
+<tr>
+<th>N</th>
+<th>Concept</th>
+<th>Query</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>N1</td>
+<td>List collections</td>
+<td><code>db.getCollectionNames()</code></td>
+</tr>
+<tr>
+<td>N2</td>
+<td><strong>Create</strong></td>
+<td><code>db.demo_watchlist.insertOne({...})</code>, <code>insertMany([...])</code> with different shapes</td>
+</tr>
+<tr>
+<td>N3</td>
+<td><strong>Read</strong> with filter</td>
+<td><code>db.case_files.find({ status: "OPEN" })</code></td>
+</tr>
+<tr>
+<td>N4</td>
+<td>Projection, sort, limit</td>
+<td><code>find({}, { alert_id:1, rule_code:1 }).sort({ alert_id:-1 }).limit(3)</code></td>
+</tr>
+<tr>
+<td>N5</td>
+<td>Operators</td>
+<td><code>{ $or: [ { "metric.ratio": { $gte: 2 } }, { rule_code: { $in: [...] } } ] }</code></td>
+</tr>
+<tr>
+<td>N6</td>
+<td>Embedded / array field</td>
+<td><code>{ "accounts.entity_group": "NORTHSTAR" }</code></td>
+</tr>
+<tr>
+<td>N7</td>
+<td><code>$elemMatch</code>, positional projection</td>
+<td><code>{ restrictions: { $elemMatch: { active: true } } }, { "restrictions.$": 1 }</code></td>
+</tr>
+<tr>
+<td>N8</td>
+<td><code>$exists</code></td>
+<td><code>{ ring: { $exists: true } }</code></td>
+</tr>
+<tr>
+<td>N9</td>
+<td><strong>Update</strong></td>
+<td><code>updateOne(..., { $set, $inc })</code>, <code>updateMany({}, { $push: { tags: ... } })</code></td>
+</tr>
+<tr>
+<td>N10</td>
+<td><strong>Delete</strong></td>
+<td><code>deleteOne({ trader: "Cedar Ridge Trading" })</code></td>
+</tr>
+<tr>
+<td>N11</td>
+<td>Aggregation <code>$group</code>, <code>$cond</code></td>
+<td>alerts per rule with open count</td>
+</tr>
+<tr>
+<td>N12</td>
+<td><code>$unwind</code> + <code>$addToSet</code></td>
+<td>traders in most case files and their rules</td>
+</tr>
+<tr>
+<td>N13</td>
+<td><code>$lookup</code> (join)</td>
+<td>case files with their audit timeline</td>
+</tr>
+<tr>
+<td>N14</td>
+<td><code>$dateToString</code> grouping</td>
+<td>audit events per type per day</td>
+</tr>
+<tr>
+<td>N15</td>
+<td><code>distinct</code>, <code>countDocuments</code></td>
+<td>instruments with alerts; open count</td>
+</tr>
+<tr>
+<td>N16</td>
+<td>Indexes + <code>explain()</code></td>
+<td>shows <code>IXSCAN</code> on the <code>status_rule</code> index</td>
+</tr>
+<tr>
+<td>N17</td>
+<td>Text search</td>
+<td><code>{ $text: { $search: "layering spoofing wash" } }</code> sorted by <code>textScore</code></td>
+</tr>
+</tbody>
+</table>
+<h3>6.4 SQL vs NoSQL in this project</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>PostgreSQL</th>
+<th>MongoDB</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Data model</td>
+<td>Tables, fixed schema</td>
+<td>JSON documents, flexible schema</td>
+</tr>
+<tr>
+<td>Used for</td>
+<td>Orders, trades, rules, alerts — the truth</td>
+<td>Case files, audit log, investigator notes</td>
+</tr>
+<tr>
+<td>Relationships</td>
+<td>Foreign keys, joins</td>
+<td>Embedding; <code>$lookup</code> when needed</td>
+</tr>
+<tr>
+<td>Integrity</td>
+<td>ACID transactions, constraints, triggers</td>
+<td>Single-document atomic writes</td>
+</tr>
+<tr>
+<td>Query language</td>
+<td>SQL</td>
+<td>MQL: <code>find</code>, aggregation pipeline</td>
+</tr>
+<tr>
+<td>Scaling style</td>
+<td>Vertical, strong consistency</td>
+<td>Horizontal (sharding), flexible</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>7. Forms, Security and Validation (Component 8)</h2>
+<h3>7.1 Forms and user interface</h3>
+<table>
+<thead>
+<tr>
+<th>Page</th>
+<th>Form / control</th>
+<th>Validation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Console</td>
+<td>Scenario buttons</td>
+<td>Server runs each in one transaction; DB rejects invalid events</td>
+</tr>
+<tr>
+<td>Alerts</td>
+<td>Resolve alert / lift restriction dialog with mandatory note</td>
+<td>Client: note required. API: 400 if empty; 404 if already updated. DB: CHECK requires note and timestamp when RESOLVED / lifted</td>
+</tr>
+<tr>
+<td>Rules</td>
+<td>Window (seconds), threshold, enabled toggle</td>
+<td>Client and API: window integer 1–86400, threshold &gt; 0. DB: CHECK constraints</td>
+</tr>
+<tr>
+<td>SQL</td>
+<td>Editor, Save / Dry-run toggle</td>
+<td>Length ≤ 100 000; dry run refuses its own BEGIN/COMMIT; 15 s statement timeout; errors shown with SQLSTATE and position</td>
+</tr>
+<tr>
+<td>NoSQL</td>
+<td>Collection, operation, JSON query; add-note form</td>
+<td>JSON parsed safely; only read operations; <code>$out</code>/<code>$merge</code> refused; note 1–1000 chars, alert number required</td>
+</tr>
+<tr>
+<td>Assistant</td>
+<td>Question box</td>
+<td>1–500 characters; JSON only</td>
+</tr>
+<tr>
+<td>Database</td>
+<td>Table tabs, paging</td>
+<td>Table name checked against a fixed allow-list</td>
+</tr>
+</tbody>
+</table>
+<h3>7.2 Security measures (defence in depth)</h3>
+<table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Measure</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SQL injection</td>
+<td>Every application query is <strong>parameterised</strong> (<code>$1, $2 …</code>); table names in the browser come from a fixed allow-list, never from user text</td>
+</tr>
+<tr>
+<td>Database-level enforcement</td>
+<td>Business rules live in triggers and constraints, so even a direct <code>psql</code> user cannot insert an order for a restricted account or edit trade history</td>
+</tr>
+<tr>
+<td>Audit immutability</td>
+<td>Triggers block UPDATE/DELETE on <code>executions</code> and <code>wash_rings</code>, DELETE on <code>trade_alerts</code> and <code>account_restrictions</code></td>
+</tr>
+<tr>
+<td>Least privilege (DCL)</td>
+<td><code>surveillance_analyst</code>: SELECT only. <code>compliance_officer</code>: SELECT plus UPDATE on just the review columns. <code>REVOKE INSERT, UPDATE, DELETE ON executions FROM PUBLIC</code></td>
+</tr>
+<tr>
+<td>Powerful consoles</td>
+<td>SQL and NoSQL consoles answer only when opened as <code>localhost</code>; JSON content type forces a browser CORS pre-flight, blocking other websites; <code>SQL_CONSOLE=off</code> disables it</td>
+</tr>
+<tr>
+<td>Secrets</td>
+<td>Random database password generated at setup, stored only in <code>.env.local</code>, which Git ignores; PostgreSQL listens on localhost with SCRAM-SHA-256 authentication; MongoDB bound to 127.0.0.1</td>
+</tr>
+<tr>
+<td>Concurrency</td>
+<td>Row locks in a fixed order prevent race conditions and deadlocks</td>
+</tr>
+<tr>
+<td>AI safety</td>
+<td>Assistant told to use only retrieved data and to ignore instructions inside data; answers show sources; model runs locally (no data leaves the machine)</td>
+</tr>
+</tbody>
+</table>
+<h3>7.3 Modern engineering tools used</h3>
+<p>Next.js 16 / React 19 / TypeScript, Tailwind CSS, PostgreSQL 18 (PL/pgSQL, window functions, recursive CTEs, GIN indexes, generated columns), MongoDB 7 in Docker, Ollama with Llama 3.1 and Nomic embeddings, Git and GitHub.</p>
+<hr />
+<h2>8. Detailed Design and Integration of SQL and NoSQL (Components 7 and 9)</h2>
+<p><img alt="System architecture" src="diagrams/architecture.png" /></p>
+<h3>8.1 Architecture</h3>
+<table>
+<thead>
+<tr>
+<th>Tier</th>
+<th>Technology</th>
+<th>Port</th>
+<th>Responsibility</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Presentation</td>
+<td>Browser, React pages</td>
+<td>3000</td>
+<td>Console, Alerts, Rules, Diagnostics, Database, SQL, NoSQL, Rings, Assistant</td>
+</tr>
+<tr>
+<td>Application</td>
+<td>Next.js API routes (<code>src/app/api/*</code>)</td>
+<td>3000</td>
+<td>Validation, transactions, sync, RAG orchestration</td>
+</tr>
+<tr>
+<td>Data (SQL)</td>
+<td>PostgreSQL 18</td>
+<td>5433</td>
+<td>Tables, constraints, triggers, functions, views</td>
+</tr>
+<tr>
+<td>Data (NoSQL)</td>
+<td>MongoDB 7 (Docker)</td>
+<td>27018</td>
+<td>Case files, audit events</td>
+</tr>
+<tr>
+<td>AI</td>
+<td>Ollama</td>
+<td>11434</td>
+<td>Embeddings and answers</td>
+</tr>
+</tbody>
+</table>
+<h3>8.2 Life of a wash trade (sequence)</h3>
+<ol>
+<li>Simulator opens a transaction and locks the account rows (<code>FOR UPDATE</code>, ascending id).</li>
+<li><code>INSERT INTO orders</code> → <strong>BEFORE trigger</strong> <code>guard_new_order</code> checks account and instrument.</li>
+<li>Orders marked FILLED; <code>INSERT INTO executions</code>.</li>
+<li><strong>AFTER triggers</strong> on executions: SELF_TRADE / WASH_CYCLE (window function) and WASH_RING (recursive graph search).</li>
+<li>On a violation: <code>INSERT trade_alerts</code> → <code>restrict_account_for_alert()</code> → restriction row, account Restricted, open orders CANCELLED.</li>
+<li><code>COMMIT</code> — or, if anything fails, everything rolls back together.</li>
+<li>Later: <em>Sync</em> copies the alert into a MongoDB case file and audit events; the RAG index re-embeds the changed records before the next question.</li>
+</ol>
+<h3>8.3 Integration between SQL and NoSQL</h3>
+<table>
+<thead>
+<tr>
+<th>Direction</th>
+<th>How</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PostgreSQL → MongoDB</td>
+<td><code>syncFromPostgres()</code> (<code>src/lib/nosql.ts</code>): SQL joins build one document per alert; <code>bulkWrite</code> upserts by <code>_id</code>; <code>$setOnInsert</code> protects notes</td>
+</tr>
+<tr>
+<td>MongoDB-only data</td>
+<td>Investigator notes (<code>$push</code>) and the event log</td>
+</tr>
+<tr>
+<td>Querying both</td>
+<td>SQL page for relational queries; NoSQL page for find/aggregate; same data seen two ways</td>
+</tr>
+</tbody>
+</table>
+<h3>8.4 Module list</h3>
+<table>
+<thead>
+<tr>
+<th>Module</th>
+<th>Files</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Schema and rules</td>
+<td><code>schema.sql</code>, <code>ring.sql</code>, <code>constraints.sql</code>, <code>rag.sql</code></td>
+</tr>
+<tr>
+<td>Database access</td>
+<td><code>src/lib/db.ts</code>, <code>src/lib/nosql.ts</code></td>
+</tr>
+<tr>
+<td>API</td>
+<td><code>src/app/api/{console,simulate,alerts,rules,diagnostics,database,sql,nosql,rings,assistant}</code></td>
+</tr>
+<tr>
+<td>UI</td>
+<td><code>src/components/*-view.tsx</code>, <code>src/app/*/page.tsx</code></td>
+</tr>
+<tr>
+<td>RAG</td>
+<td><code>src/lib/rag.ts</code>, <code>rag-sources.ts</code>, <code>ollama.ts</code>, <code>knowledge/*.md</code></td>
+</tr>
+<tr>
+<td>Scripts</td>
+<td><code>scripts/db.ps1</code>, <code>scripts/mongo.ps1</code>, <code>sql/queries.sql</code>, <code>nosql/queries.js</code></td>
+</tr>
+</tbody>
+</table>
+<h3>8.5 Screenshots</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><img alt="Console" src="screens/console.png" /></td>
+<td><img alt="Alerts" src="screens/alerts.png" /></td>
+</tr>
+<tr>
+<td><img alt="Rules" src="screens/rules.png" /></td>
+<td><img alt="Diagnostics" src="screens/diagnostics.png" /></td>
+</tr>
+<tr>
+<td><img alt="Database browser" src="screens/database.png" /></td>
+<td><img alt="SQL console" src="screens/sql.png" /></td>
+</tr>
+<tr>
+<td><img alt="NoSQL console" src="screens/nosql.png" /></td>
+<td><img alt="Wash rings" src="screens/rings.png" /></td>
+</tr>
+<tr>
+<td><img alt="Assistant" src="screens/assistant.png" /></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>9. Innovative Experiment (Component 10)</h2>
+<h3>9.1 The innovation: graph-based wash-ring detection inside the database</h3>
+<p><strong>Gap:</strong> existing rules (ours and typical commercial ones) catch wash trades only when the link is <em>declared</em> — the same account or the same owner group. Colluding traders avoid this by using accounts that look unrelated and trading in a loop: A sells to B, B to C, C back to A. Each trade alone looks normal.</p>
+<p><img alt="Wash ring" src="diagrams/wash-ring.png" /></p>
+<p><strong>Method:</strong>
+1. Treat executions in a time window as a <strong>directed graph</strong>: an edge from seller to buyer.
+2. Find every <strong>simple cycle</strong> of 2–4 accounts with a <strong>recursive CTE</strong> (<code>find_wash_rings</code>).
+3. For each member compute <strong>net position change</strong> = |bought − sold| / (bought + sold). Near 0% for all members ⇒ no real change of ownership.
+4. An <strong>AFTER INSERT trigger</strong> runs this on every trade. If the closing trade completes a loop that crosses entity groups, moves ≥ threshold, and every member keeps ≤ 10%, it raises a <code>WASH_RING</code> alert and restricts every member — <strong>in the same transaction as the trade</strong>.
+5. The <code>inferred_links</code> view lists account pairs that declare different owners but trade like one — <strong>hidden beneficial ownership inferred from behaviour</strong>.</p>
+<p><strong>Results (tested):</strong>
+| Case | Expected | Result |
+|---|---|---|
+| 3-account loop across 3 groups | Alert on the closing trade only | No alert after trades 1–2; alert on trade 3 ✓ |
+| 2 unrelated accounts trading back and forth | Alert | ✓ |
+| A member kept a real position (net 77%) | No alert | ✓ |
+| Loop of only 50 shares (below threshold) | No alert | ✓ |
+| A chain that never closes | No cycle | ✓ |</p>
+<h3>9.2 Rubric mapping</h3>
+<table>
+<thead>
+<tr>
+<th>Rubric item</th>
+<th>How Sentinel addresses it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Societal concern (4)</strong></td>
+<td>Market manipulation misleads retail investors about liquidity and price, damages trust in markets and pensions, and is illegal under SEBI PFUTP, SEC and EU MAR rules. Sentinel stops it at the point of entry. Running the AI locally protects trading data privacy.</td>
+</tr>
+<tr>
+<td><strong>Recent trends (3)</strong></td>
+<td><strong>AI/NLP:</strong> RAG assistant (local LLM, embeddings, hybrid vector + keyword retrieval, citations). <strong>Graph analytics</strong> in SQL. <strong>Polyglot persistence</strong> (SQL + NoSQL). Containers (Docker).</td>
+</tr>
+<tr>
+<td><strong>Automation (2)</strong></td>
+<td>Triggers enforce rules automatically; automatic restriction and order cancellation; automatic incremental re-indexing for RAG; one-command setup scripts; scenario simulator.</td>
+</tr>
+<tr>
+<td><strong>Presentation (1)</strong></td>
+<td>Live demo of all pages; this report.</td>
+</tr>
+</tbody>
+</table>
+<h3>9.3 RAG assistant (AI)</h3>
+<p><img alt="RAG pipeline" src="diagrams/rag-pipeline.png" /></p>
+<ol>
+<li><strong>Index:</strong> knowledge notes, SQL definitions and one sentence per database record are embedded with <code>nomic-embed-text</code> (768 numbers each) and stored in <code>rag_documents</code>. Only changed records are re-embedded (SHA-256 content hash).</li>
+<li><strong>Retrieve:</strong> the question is embedded; PostgreSQL ranks documents by <strong>cosine similarity</strong> and by <strong>full-text search</strong> (GIN index), merged with <strong>Reciprocal Rank Fusion</strong> (<code>score = Σ 1/(60 + rank)</code>). Record numbers in the question are fetched directly, and a live SQL snapshot adds exact counts.</li>
+<li><strong>Generate:</strong> <code>llama3.1:8b</code> answers only from that context, citing sources like [1], [live].</li>
+</ol>
+<hr />
+<h2>10. Conclusion and Future Work</h2>
+<p><strong>Conclusion.</strong> Sentinel shows that a relational database can be the <em>enforcement point</em> for market surveillance, not just storage: constraints and triggers make violations impossible to bypass, window functions and recursive CTEs express time-window and graph detection directly in SQL, and transactions guarantee that a trade, its alert and its sanction never get separated. MongoDB complements it for flexible case documents, and a local RAG assistant makes the data explorable in plain English.</p>
+<p><strong>Future work.</strong> Real exchange feed (FIX protocol) and matching engine; table partitioning by day for large volumes; pgvector/HNSW index for larger RAG corpora; user login with role-based access mapped to the database roles; ML anomaly scores alongside rules; MongoDB replica set for change streams.</p>
+<h2>11. References</h2>
+<ol>
+<li>Securities and Exchange Board of India, <em>SEBI (Prohibition of Fraudulent and Unfair Trade Practices relating to Securities Market) Regulations, 2003</em>.</li>
+<li><em>Securities Exchange Act of 1934</em>, Section 9(a)(1), United States.</li>
+<li>Regulation (EU) No 596/2014 on market abuse (Market Abuse Regulation).</li>
+<li>Y. Cao, Y. Li, S. Coleman, A. Belatreche, T. M. McGinnity, "Detecting wash trade in financial market using digraphs and dynamic programming," <em>IEEE Transactions on Neural Networks and Learning Systems</em>, 2016.</li>
+<li>F. Victor, A. M. Weintraud, "Detecting and Quantifying Wash Trading on Decentralized Cryptocurrency Exchanges," <em>Proceedings of The Web Conference (WWW)</em>, 2021.</li>
+<li>L. W. Cong, X. Li, K. Tang, Y. Yang, "Crypto Wash Trading," <em>Management Science</em>, 2023.</li>
+<li>J. Widom, S. Ceri (eds.), <em>Active Database Systems: Triggers and Rules for Advanced Database Processing</em>, Morgan Kaufmann, 1996.</li>
+<li>P. Lewis et al., "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks," <em>NeurIPS</em>, 2020.</li>
+<li>G. V. Cormack, C. L. A. Clarke, S. Büttcher, "Reciprocal Rank Fusion outperforms Condorcet and individual rank learning methods," <em>SIGIR</em>, 2009.</li>
+<li>R. Elmasri, S. B. Navathe, <em>Fundamentals of Database Systems</em>, 7th ed., Pearson.</li>
+<li>PostgreSQL 18 Documentation — Window Functions, WITH Queries (Common Table Expressions), Triggers. postgresql.org/docs</li>
+<li>MongoDB 7 Manual — Aggregation Pipeline, Indexes, Text Search. mongodb.com/docs</li>
+</ol>
+<hr />
+<h1>PART B — YOUR PREPARATION GUIDE</h1>
+<h2>B1. Your plan for the next 3 hours</h2>
+<table>
+<thead>
+<tr>
+<th>Time</th>
+<th>Do this</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0:00–0:20</td>
+<td>Start everything (B2), click through every page once</td>
+</tr>
+<tr>
+<td>0:20–0:50</td>
+<td>Read §1 (problem), §3 (ER), §5 (normalization) — the most-asked viva topics</td>
+</tr>
+<tr>
+<td>0:50–1:20</td>
+<td>Practise SQL: run Q2, Q4, Q5, Q8, Q14, Q16 yourself (B3)</td>
+</tr>
+<tr>
+<td>1:20–1:45</td>
+<td>Practise NoSQL: run N3, N6, N9, N11, N13 yourself (B4)</td>
+</tr>
+<tr>
+<td>1:45–2:15</td>
+<td>Rehearse the demo script (B5) twice, out loud</td>
+</tr>
+<tr>
+<td>2:15–2:45</td>
+<td>Read the viva answers (B6)</td>
+</tr>
+<tr>
+<td>2:45–3:00</td>
+<td>Restart everything fresh; keep this document open</td>
+</tr>
+</tbody>
+</table>
+<h2>B2. Starting everything (do this before you present)</h2>
+<p>Open PowerShell in the project folder <code>DBMS-trade-and-wash-trade-monitoring</code> and run, one after another:</p>
+<pre><code class="language-powershell">powershell -ExecutionPolicy Bypass -File .\scripts\db.ps1 start
+</code></pre>
+<pre><code class="language-powershell">powershell -ExecutionPolicy Bypass -File .\scripts\mongo.ps1 start
+</code></pre>
+<pre><code class="language-powershell">npm run dev
+</code></pre>
+<p>Also make sure <strong>Docker Desktop</strong> and <strong>Ollama</strong> are running (both are apps in the Start menu). Then open <strong>http://localhost:3000</strong>. Leave the PowerShell window open.</p>
+<p>Want a clean, uncluttered database for the demo? (This <strong>deletes</strong> all current alerts and trades and restores the sample data.)</p>
+<pre><code class="language-powershell">powershell -ExecutionPolicy Bypass -File .\scripts\db.ps1 reset
+</code></pre>
+<h2>B3. How to execute SQL queries (three ways)</h2>
+<p><strong>Way 1 — in the app (easiest to show the examiner):</strong> open <strong>SQL</strong> in the top menu → pick an example on the right or type → press <strong>Run</strong> (or Ctrl+Enter). Choose <strong>Dry run</strong> to show a change and roll it back.</p>
+<p><strong>Way 2 — psql shell (shows you know the command line):</strong></p>
+<pre><code class="language-powershell">powershell -ExecutionPolicy Bypass -File .\scripts\db.ps1 psql
+</code></pre>
+<p>Inside psql:
+| Command | Meaning |
+|---|---|
+| <code>\dt</code> | list tables |
+| <code>\d orders</code> | describe a table (columns, constraints, indexes, triggers) |
+| <code>\df</code> | list functions |
+| <code>\dv</code> | list views |
+| <code>\i sql/queries.sql</code> | run the whole query file |
+| <code>\x</code> | toggle expanded display (good for wide rows) |
+| <code>\q</code> | quit |</p>
+<p>Every SQL statement ends with <code>;</code>. If a query fails inside <code>BEGIN</code>, type <code>ROLLBACK;</code> to continue.</p>
+<p><strong>Way 3 — pgAdmin:</strong> add a server: host <code>localhost</code>, port <code>5433</code>, user <code>postgres</code>, database <code>surveillance</code>; the password is in <code>.env.local</code> (<code>DATABASE_URL=postgresql://postgres:&lt;password&gt;@…</code>).</p>
+<p><strong>Five queries to be able to write from memory:</strong></p>
+<pre><code class="language-sql">-- 1. Join
+SELECT e.execution_id, b.trader_name AS buyer, s.trader_name AS seller, e.quantity
+FROM executions e JOIN accounts b ON b.account_id = e.buy_account_id
+                  JOIN accounts s ON s.account_id = e.sell_account_id;
+
+-- 2. Group by + having
+SELECT symbol, SUM(quantity) FROM executions GROUP BY symbol HAVING SUM(quantity) &gt; 100;
+
+-- 3. Subquery
+SELECT trader_name FROM accounts
+WHERE account_id NOT IN (SELECT buy_account_id FROM executions UNION SELECT sell_account_id FROM executions);
+
+-- 4. Window function
+SELECT symbol, executed_at, quantity,
+       SUM(quantity) OVER (PARTITION BY symbol ORDER BY executed_at) AS running_total
+FROM executions;
+
+-- 5. Show a trigger working (then undo)
+BEGIN;
+INSERT INTO orders(account_id, symbol, side, price, quantity)
+SELECT account_id, 'NVDA', 'BUY', 134.21, 10 FROM accounts WHERE trader_name = 'Legacy Restricted';
+-- ERROR: Order rejected: account 6 is Restricted
+ROLLBACK;
+</code></pre>
+<h2>B4. How to execute NoSQL (MongoDB) queries (three ways)</h2>
+<p>First press <strong>Sync from PostgreSQL</strong> on the <strong>NoSQL</strong> page so MongoDB has fresh data.</p>
+<p><strong>Way 1 — in the app:</strong> <strong>NoSQL</strong> page → pick collection and operation (<code>find</code>, <code>aggregate</code>, …) → pick an example → <strong>Run</strong>. The box under the editor shows the same query in mongosh syntax.</p>
+<p><strong>Way 2 — mongosh shell:</strong></p>
+<pre><code class="language-powershell">powershell -ExecutionPolicy Bypass -File .\scripts\mongo.ps1 shell
+</code></pre>
+<p>Inside mongosh:
+| Command | Meaning |
+|---|---|
+| <code>show collections</code> | list collections |
+| <code>db.case_files.findOne()</code> | look at one document |
+| <code>db.case_files.find({ status: "OPEN" })</code> | filter |
+| <code>db.case_files.find({}, { rule_code: 1, _id: 0 })</code> | projection |
+| <code>db.case_files.countDocuments()</code> | count |
+| <code>db.case_files.getIndexes()</code> | list indexes |
+| <code>exit</code> | quit |</p>
+<p><strong>Way 3 — run all 17 queries at once:</strong></p>
+<pre><code class="language-powershell">powershell -ExecutionPolicy Bypass -File .\scripts\mongo.ps1 queries
+</code></pre>
+<p><strong>SQL → MongoDB translation (very likely in the viva):</strong>
+| SQL | MongoDB |
+|---|---|
+| <code>SELECT * FROM t WHERE status='OPEN'</code> | <code>db.t.find({ status: "OPEN" })</code> |
+| <code>SELECT a, b FROM t</code> | <code>db.t.find({}, { a: 1, b: 1 })</code> |
+| <code>ORDER BY x DESC LIMIT 5</code> | <code>.sort({ x: -1 }).limit(5)</code> |
+| <code>WHERE x &gt;= 2 AND y IN (…)</code> | <code>{ x: { $gte: 2 }, y: { $in: [...] } }</code> |
+| <code>INSERT</code> | <code>insertOne({...})</code> |
+| <code>UPDATE … SET a = 1</code> | <code>updateOne(filter, { $set: { a: 1 } })</code> |
+| <code>DELETE</code> | <code>deleteOne(filter)</code> |
+| <code>GROUP BY r, COUNT(*)</code> | <code>aggregate([{ $group: { _id: "$r", n: { $sum: 1 } } }])</code> |
+| <code>JOIN</code> | <code>aggregate([{ $lookup: { from, localField, foreignField, as } }])</code> |
+| <code>COUNT(*)</code> | <code>countDocuments(filter)</code> |
+| <code>SELECT DISTINCT x</code> | <code>distinct("x")</code> |</p>
+<h2>B5. Demo script (about 10 minutes)</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Page</th>
+<th>Say</th>
+<th>Do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>—</td>
+<td>"Sentinel is a trade surveillance engine where PostgreSQL itself enforces market-conduct rules."</td>
+<td>Show the architecture diagram</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Console</td>
+<td>"These are live counts from the database."</td>
+<td>Click <strong>Normal matched fill</strong> — a compliant trade</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Console</td>
+<td>"Two accounts of the same owner group trade 300 shares."</td>
+<td>Click <strong>Linked-entity wash burst</strong> → both accounts turn RESTRICTED</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Console</td>
+<td>"A trigger blocks orders from restricted accounts."</td>
+<td>Click <strong>Restricted account attempt</strong> → error message</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Console</td>
+<td>"Our innovation: three accounts with <em>different</em> owners trade in a loop."</td>
+<td>Click <strong>Cross-group wash ring</strong></td>
+</tr>
+<tr>
+<td>6</td>
+<td>Rings</td>
+<td>"The recursive CTE found the cycle; net position change 0%; hidden links inferred."</td>
+<td>Show the ring and inferred links</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Alerts</td>
+<td>"Compliance resolves the alert; a note is mandatory, enforced by a CHECK constraint."</td>
+<td>Resolve one alert with a note</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Rules</td>
+<td>"Thresholds are data, not code."</td>
+<td>Change a threshold and save</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Diagnostics</td>
+<td>"Execution history is immutable."</td>
+<td>Click <strong>Attempt DELETE</strong> → database error</td>
+</tr>
+<tr>
+<td>10</td>
+<td>SQL</td>
+<td>"Any SQL, live."</td>
+<td>Run the JOIN example, then the window-function example</td>
+</tr>
+<tr>
+<td>11</td>
+<td>NoSQL</td>
+<td>"Each case is one MongoDB document with embedded arrays."</td>
+<td><strong>Sync</strong>, then run <code>$group</code> and <code>$lookup</code> examples</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Assistant</td>
+<td>"A local AI answers from the database with citations."</td>
+<td>Ask "Which accounts are restricted right now, and why?"</td>
+</tr>
+<tr>
+<td>13</td>
+<td>Database</td>
+<td>"Every table, constraint, index and trigger."</td>
+<td>Click through tables</td>
+</tr>
+</tbody>
+</table>
+<p><strong>If something fails during the demo:</strong> the AI answer can take 20–60 s on first use — start question 12 early. If MongoDB isn't reachable, run <code>scripts\mongo.ps1 start</code>. If a scenario says "account is Restricted", that is the rule working; use <code>db.ps1 reset</code> before the demo for a clean start.</p>
+<h2>B6. Viva questions and answers</h2>
+<p><strong>Project</strong>
+1. <em>What problem does your project solve?</em> — It detects and blocks market manipulation (wash trades, self-trades, spoofing-like cancel bursts and collusive trading loops) in real time, inside the database.
+2. <em>Why put rules in triggers rather than application code?</em> — Triggers run inside the same transaction as the write, so no path (app, psql, another program) can bypass them, and the alert and restriction commit atomically with the trade.
+3. <em>What is a wash trade?</em> — A trade with no real change of ownership, made to create fake volume or price.
+4. <em>What is your innovation?</em> — Wash-ring detection: a recursive CTE finds closed trading loops between accounts that declare different owners, checks that nobody's net position changed, and restricts all of them in the same transaction.</p>
+<p><strong>ER and schema</strong>
+5. <em>Strong vs weak entity?</em> — A weak entity cannot be identified by its own attributes and depends on an owner. Here all main entities are strong; <code>wash_ring_members</code> behaves like a relationship table identified by (ring_id, position).
+6. <em>How did you map M:N?</em> — MEMBER_OF between WASH_RING and ACCOUNT became <code>wash_ring_members</code> with both keys plus the attribute <em>position</em>.
+7. <em>Why two FKs from executions to orders?</em> — Two different relationships: the buy order and the sell order.
+8. <em>Total vs partial participation?</em> — Every order must belong to an account (total); not every alert has a related account (partial).
+9. <em>Primary key vs candidate key vs super key?</em> — Super key: any set that identifies a row. Candidate key: a minimal super key. Primary key: the chosen candidate key. In <code>surveillance_rules</code>, rule_id and rule_code are both candidate keys; rule_id is primary.</p>
+<p><strong>Normalization</strong>
+10. <em>Define 1NF/2NF/3NF/BCNF.</em> — 1NF: atomic values. 2NF: 1NF + no partial dependency on part of a composite key. 3NF: 2NF + no transitive dependency (non-key → non-key). BCNF: every determinant is a candidate key.
+11. <em>Is your schema in BCNF?</em> — Logically yes. Physically, <code>executions</code> keeps buy/sell account and symbol (which depend on the order id) for speed. It is controlled denormalisation: rows are immutable and composite FKs guarantee consistency, so no anomalies.
+12. <em>What are the three anomalies?</em> — Insertion, update, deletion anomalies.
+13. <em>Lossless join?</em> — Decomposing R into R1, R2 is lossless if the common attributes are a key of R1 or R2. Our decomposition joins on order_id, the key of orders.</p>
+<p><strong>SQL concepts</strong>
+14. <em>What does <code>RANGE BETWEEN interval '90 seconds' PRECEDING AND CURRENT ROW</code> do?</em> — A time-based window: sums all rows whose timestamp is within 90 s before the current row.
+15. <em>ROWS vs RANGE?</em> — ROWS counts physical rows; RANGE uses the ORDER BY value (here time).
+16. <em>Recursive CTE parts?</em> — Anchor query, <code>UNION ALL</code>, recursive query that refers to the CTE, and a stop condition (here hops &lt; 4 and no revisiting nodes).
+17. <em>Correlated vs nested subquery?</em> — A correlated subquery refers to the outer row and runs per row (Q9); a nested one runs once (Q8).
+18. <em>View vs table?</em> — A view is a stored query, no data of its own. <code>v_open_alerts</code> is a view.
+19. <em>What is a trigger? BEFORE vs AFTER?</em> — Code that runs automatically on INSERT/UPDATE/DELETE. BEFORE can change or reject the row (order guard); AFTER sees the committed row and reacts (surveillance).
+20. <em>Stored function vs procedure?</em> — A function returns a value and can be used in a query (<code>find_wash_rings</code>); a procedure is called with CALL and can manage transactions.
+21. <em>ACID?</em> — Atomicity (all or nothing), Consistency (constraints hold), Isolation (concurrent transactions don't interfere), Durability (committed data survives crashes). Shown by the dry run and by alert + restriction committing with the trade.
+22. <em>How do you prevent deadlocks?</em> — Lock account rows in ascending account_id order.
+23. <em>What is SAVEPOINT?</em> — A point inside a transaction you can roll back to without abandoning the whole transaction (Q17).
+24. <em>Index types you used?</em> — B-tree (default), partial index (<code>WHERE status='OPEN'</code>, <code>WHERE is_active</code>), unique partial index (one active restriction per account), GIN (full-text, arrays).
+25. <em>What is EXPLAIN ANALYZE?</em> — Shows the query plan and actual timings; Diagnostics shows an Index Scan on <code>executions_symbol_time_idx</code>.
+26. <em>DDL, DML, DCL, TCL?</em> — DDL: CREATE/ALTER/DROP. DML: SELECT/INSERT/UPDATE/DELETE. DCL: GRANT/REVOKE (our roles). TCL: BEGIN/COMMIT/ROLLBACK/SAVEPOINT.
+27. <em>How is SQL injection prevented?</em> — Parameterised queries; user values never become SQL text.</p>
+<p><strong>NoSQL</strong>
+28. <em>Why MongoDB in addition to PostgreSQL?</em> — Case files are naturally one nested document with growing notes; reading them needs no joins and their shape can vary. PostgreSQL stays the source of truth for ACID enforcement.
+29. <em>Embedding vs referencing?</em> — Embed data read together and owned by the parent (accounts, restrictions inside a case file); reference when shared or unbounded (audit events linked by alert_id, joined with <code>$lookup</code>).
+30. <em>What is the aggregation pipeline?</em> — A sequence of stages (<code>$match</code>, <code>$group</code>, <code>$unwind</code>, <code>$lookup</code>, <code>$project</code>, <code>$sort</code>) that transform documents, like SQL's WHERE / GROUP BY / JOIN.
+31. <em>What does <code>$unwind</code> do?</em> — Turns one document with an array into one document per array element.
+32. <em>CAP theorem?</em> — In a network partition a distributed system chooses Consistency or Availability. MongoDB replica sets favour consistency (single primary); PostgreSQL here is a single node with strong consistency.
+33. <em>BASE vs ACID?</em> — BASE: Basically Available, Soft state, Eventually consistent — typical of distributed NoSQL. MongoDB gives atomic single-document writes and multi-document transactions on replica sets.
+34. <em>Types of NoSQL databases?</em> — Document (MongoDB), key-value (Redis), column-family (Cassandra), graph (Neo4j).</p>
+<p><strong>AI / RAG</strong>
+35. <em>What is RAG?</em> — Retrieval-Augmented Generation: retrieve relevant data, add it to the prompt, then let the LLM answer from it.
+36. <em>What is an embedding?</em> — A list of numbers representing the meaning of a text; similar meanings give nearby vectors.
+37. <em>Why hybrid search?</em> — Vectors match meaning; full-text matches exact words like <code>SELF_TRADE</code>. Reciprocal Rank Fusion combines them.
+38. <em>Can the AI give wrong answers?</em> — Yes; that is why it cites sources and the live SQL snapshot provides exact numbers.</p>
+<p><strong>DFD</strong>
+39. <em>Difference between DFD and flowchart?</em> — A DFD shows how data moves between processes, stores and external entities; a flowchart shows control flow and decisions.
+40. <em>What is balancing?</em> — The inputs and outputs of a process must match those of its child diagram. Level 1's flows to and from the externals match level 0's.</p>
+<h2>B7. Files to show if asked</h2>
+<table>
+<thead>
+<tr>
+<th>Asked about</th>
+<th>Open</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tables and triggers</td>
+<td><code>schema.sql</code></td>
+</tr>
+<tr>
+<td>Innovation</td>
+<td><code>ring.sql</code></td>
+</tr>
+<tr>
+<td>Normalisation fixes, views, roles</td>
+<td><code>constraints.sql</code></td>
+</tr>
+<tr>
+<td>RAG storage and search</td>
+<td><code>rag.sql</code>, <code>src/lib/rag.ts</code></td>
+</tr>
+<tr>
+<td>SQL test</td>
+<td><code>sql/queries.sql</code></td>
+</tr>
+<tr>
+<td>NoSQL test</td>
+<td><code>nosql/queries.js</code>, <code>src/lib/nosql.ts</code></td>
+</tr>
+<tr>
+<td>Source code on GitHub</td>
+<td>github.com/prawnsgupta/DBMS-trade-and-wash-trade-monitoring</td>
+</tr>
+</tbody>
+</table></body></html>

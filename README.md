@@ -54,3 +54,27 @@ The standard rules only catch wash trades when the link between accounts is decl
 5. **Inferred ownership.** Rings are stored immutably in `wash_rings`, and the `inferred_links` view lists account pairs that declare different owners but trade like one.
 
 Try it with **Cross-group wash ring** on the Console, then open the **Rings** page (`/rings`). The idea follows graph-based wash-trading research (cycle detection plus near-zero net position), applied here as a transactional database control instead of offline analysis.
+
+## NoSQL: MongoDB case files
+
+MongoDB (Docker image `mongo:7`, container `sentinel-mongo`, localhost port 27018) stores one investigation document per alert (`case_files`) and an append-only `audit_events` log. PostgreSQL stays the system of record.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\mongo.ps1 setup    # first time; then restart npm run dev
+powershell -ExecutionPolicy Bypass -File .\scripts\mongo.ps1 shell    # mongosh
+powershell -ExecutionPolicy Bypass -File .\scripts\mongo.ps1 queries  # run nosql/queries.js
+```
+
+Open the **NoSQL** page (`/nosql`), press **Sync from PostgreSQL**, then run find and aggregation queries or add investigator notes.
+
+## Integrity, normalisation and roles (`constraints.sql`)
+
+Composite foreign keys keep the denormalised columns of `executions` consistent with `orders`, `wash_ring_members` is the normalised form of ring membership, `v_open_alerts` and `v_account_risk` are reporting views, and `surveillance_analyst` / `compliance_officer` are least-privilege roles. `scripts/db.ps1 setup` applies it.
+
+## Query sets and report
+
+- `sql/queries.sql`: 19 SQL queries (joins, subqueries, set operations, views, window functions, recursive CTE, triggers, transactions, DCL). Run with `\i sql/queries.sql` in `scripts\db.ps1 psql`.
+- `nosql/queries.js`: 17 MongoDB queries (CRUD, operators, `$elemMatch`, aggregation, `$lookup`, indexes, text search).
+- `docs/REPORT.md` / `.pdf` / `.docx`: project report and viva guide. Rebuild with `python scripts/build_report.py`.
+- College-format report (RVCE DBMS template): `python scripts/build_rvce_report.py <template.docx> <out.docx> [<earlier report.docx>]`, then `scripts/finish_word.ps1 <out.docx> <out.pdf>` (needs Microsoft Word) to add the table of contents, list of figures and page numbers.
+- `docs/diagrams/`: ER, relational schema, DFD levels 0–2, normalization, architecture, wash ring and RAG diagrams (SVG and PNG), drawn by `scripts/make_diagrams.py`. `docs/screens/`: page screenshots and the SQL/NoSQL query-set run logs.

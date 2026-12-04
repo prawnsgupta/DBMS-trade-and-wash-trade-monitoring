@@ -84,6 +84,7 @@ switch ($Action) {
     if ($seeded -ne 't') { Invoke-Sql (Join-Path $root 'schema.sql') }
     Invoke-Sql (Join-Path $root 'rag.sql')
     Invoke-Sql (Join-Path $root 'ring.sql')
+    Invoke-Sql (Join-Path $root 'constraints.sql')
     Write-Host "Database '$dbName' is ready. Connection string is in .env.local."
   }
   'reset' {

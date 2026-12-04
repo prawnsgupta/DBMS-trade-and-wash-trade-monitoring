@@ -1,0 +1,322 @@
+Pager usage is off.
+== Q1  DDL check: tables in the schema
+SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' AND table_type = 'BASE TABLE' ORDER BY 1;
+      table_name      
+----------------------
+ account_restrictions
+ accounts
+ executions
+ instruments
+ orders
+ rag_documents
+ surveillance_rules
+ trade_alerts
+ wash_ring_members
+ wash_rings
+(10 rows)
+
+== Q2  Simple selection and ordering: active accounts
+SELECT account_id, trader_name, entity_group FROM accounts WHERE status = 'Active' ORDER BY trader_name;
+ account_id |     trader_name     | entity_group 
+------------+---------------------+--------------
+          3 | Meridian Markets    | MERIDIAN
+          2 | Northstar Arbitrage | NORTHSTAR
+          1 | Northstar Capital   | NORTHSTAR
+(3 rows)
+
+== Q3  Pattern matching (LIKE) and IN
+SELECT trader_name, entity_group FROM accounts WHERE trader_name LIKE 'North%' OR entity_group IN ('ATLAS', 'CEDAR');
+     trader_name     | entity_group 
+---------------------+--------------
+ Northstar Arbitrage | NORTHSTAR
+ Northstar Capital   | NORTHSTAR
+ Cedar Ridge Trading | CEDAR
+ Atlas Quant         | ATLAS
+(4 rows)
+
+== Q4  Aggregates with GROUP BY and HAVING: instruments with more than 100 shares executed
+SELECT symbol, count(*) AS executions, SUM(quantity) AS total_qty, ROUND(AVG(price), 2) AS avg_price
+FROM executions GROUP BY symbol HAVING SUM(quantity) > 100 ORDER BY total_qty DESC;
+ symbol | executions | total_qty | avg_price 
+--------+------------+-----------+-----------
+ NVDA   |          3 |       750 |    134.20
+ AAPL   |         15 |       525 |    226.84
+ TSLA   |          3 |       450 |    342.10
+(3 rows)
+
+== Q5  INNER JOIN (three tables): executions with buyer and seller names
+SELECT e.execution_id, e.symbol, b.trader_name AS buyer, s.trader_name AS seller, e.quantity, e.price
+FROM executions e
+JOIN accounts b ON b.account_id = e.buy_account_id
+JOIN accounts s ON s.account_id = e.sell_account_id
+ORDER BY e.execution_id;
+ execution_id | symbol |         buyer         |        seller         | quantity |   price    
+--------------+--------+-----------------------+-----------------------+----------+------------
+            1 | NVDA   | Northstar Capital     | Meridian Markets      |      150 | 134.200000
+            2 | AAPL   | Meridian Markets      | Cedar Ridge Trading   |       40 | 226.500000
+            3 | AAPL   | Meridian Markets      | Cedar Ridge Trading   |       40 | 226.500000
+            4 | AAPL   | Meridian Markets      | Cedar Ridge Trading   |       40 | 226.500000
+            5 | AAPL   | Meridian Markets      | Cedar Ridge Trading   |       40 | 226.500000
+            6 | AAPL   | Meridian Markets      | Cedar Ridge Trading   |       40 | 226.500000
+            7 | AAPL   | Meridian Markets      | Cedar Ridge Trading   |       40 | 226.500000
+            8 | AAPL   | Meridian Markets      | Cedar Ridge Trading   |       40 | 226.500000
+            9 | AAPL   | Meridian Markets      | Cedar Ridge Trading   |       40 | 226.500000
+           10 | NVDA   | Northstar Capital     | Northstar Arbitrage   |      300 | 134.200000
+           11 | AAPL   | Meridian Markets      | Cedar Ridge Trading   |       40 | 226.500000
+           12 | AAPL   | Meridian Markets      | Cedar Ridge Trading   |       40 | 226.500000
+           13 | NVDA   | Northstar Capital     | Northstar Arbitrage   |      300 | 134.200000
+           14 | AAPL   | Cedar Ridge Trading   | Cedar Ridge Trading   |       25 | 227.510000
+           15 | AAPL   | Cedar Ridge Trading   | Cedar Ridge Trading   |       25 | 227.510000
+           16 | AAPL   | Cedar Ridge Trading   | Cedar Ridge Trading   |       25 | 227.510000
+           17 | AAPL   | Cedar Ridge Trading   | Cedar Ridge Trading   |       25 | 227.510000
+           18 | AAPL   | Cedar Ridge Trading   | Cedar Ridge Trading   |       25 | 227.510000
+           35 | TSLA   | Quill Street Partners | Harbor Point LLC      |      150 | 342.100000
+           36 | TSLA   | Osprey Holdings       | Quill Street Partners |      150 | 342.100000
+           37 | TSLA   | Harbor Point LLC      | Osprey Holdings       |      150 | 342.100000
+(21 rows)
+
+== Q6  LEFT OUTER JOIN: every account and its number of orders (including zero)
+SELECT a.trader_name, count(o.order_id) AS orders
+FROM accounts a LEFT JOIN orders o ON o.account_id = a.account_id
+GROUP BY a.trader_name ORDER BY orders DESC;
+      trader_name      | orders 
+-----------------------+--------
+ Cedar Ridge Trading   |     21
+ Meridian Markets      |     11
+ Atlas Quant           |      7
+ Northstar Capital     |      3
+ Northstar Arbitrage   |      3
+ Quill Street Partners |      2
+ Osprey Holdings       |      2
+ Harbor Point LLC      |      2
+ Legacy Restricted     |      0
+(9 rows)
+
+== Q7  SELF JOIN: pairs of accounts that share an entity group (declared links)
+SELECT a1.trader_name AS account_1, a2.trader_name AS account_2, a1.entity_group
+FROM accounts a1 JOIN accounts a2 ON a1.entity_group = a2.entity_group AND a1.account_id < a2.account_id;
+     account_1     |      account_2      | entity_group 
+-------------------+---------------------+--------------
+ Northstar Capital | Northstar Arbitrage | NORTHSTAR
+(1 row)
+
+== Q8  Nested subquery: accounts that have never traded
+SELECT trader_name FROM accounts
+WHERE account_id NOT IN (SELECT buy_account_id FROM executions UNION SELECT sell_account_id FROM executions);
+    trader_name    
+-------------------
+ Legacy Restricted
+ Atlas Quant
+(2 rows)
+
+== Q9  Correlated subquery: each account's largest order
+SELECT o.account_id, o.order_id, o.symbol, o.quantity FROM orders o
+WHERE o.quantity = (SELECT MAX(o2.quantity) FROM orders o2 WHERE o2.account_id = o.account_id)
+ORDER BY o.account_id;
+ account_id | order_id | symbol | quantity 
+------------+----------+--------+----------
+          1 |       22 | NVDA   |      300
+          1 |       28 | NVDA   |      300
+          2 |       23 | NVDA   |      300
+          2 |       29 | NVDA   |      300
+          3 |        3 | NVDA   |      150
+          4 |        4 | AAPL   |       80
+          5 |        5 | MSFT   |       45
+          7 |       83 | TSLA   |      150
+          7 |       86 | TSLA   |      150
+          8 |       82 | TSLA   |      150
+          8 |       85 | TSLA   |      150
+          9 |       81 | TSLA   |      150
+          9 |       84 | TSLA   |      150
+(13 rows)
+
+== Q10 EXISTS: accounts with at least one OPEN alert
+SELECT a.trader_name FROM accounts a
+WHERE EXISTS (SELECT 1 FROM trade_alerts t WHERE t.status = 'OPEN' AND a.account_id IN (t.primary_account_id, t.related_account_id));
+     trader_name     
+---------------------
+ Northstar Arbitrage
+ Northstar Capital
+ Cedar Ridge Trading
+ Atlas Quant
+ Osprey Holdings
+ Harbor Point LLC
+(6 rows)
+
+== Q11 Set operations: accounts that bought AND sold (INTERSECT), and only bought (EXCEPT)
+SELECT buy_account_id AS account_id FROM executions INTERSECT SELECT sell_account_id FROM executions ORDER BY 1;
+ account_id 
+------------
+          3
+          4
+          7
+          8
+          9
+(5 rows)
+
+SELECT buy_account_id AS account_id FROM executions EXCEPT SELECT sell_account_id FROM executions ORDER BY 1;
+ account_id 
+------------
+          1
+(1 row)
+
+== Q12 CASE expression: classify alerts by severity
+SELECT alert_id, rule_code, metric_value, threshold_value,
+  CASE WHEN metric_value >= 2 * threshold_value THEN 'HIGH'
+       WHEN metric_value >= threshold_value THEN 'MEDIUM' ELSE 'LOW' END AS severity
+FROM trade_alerts ORDER BY alert_id;
+ alert_id |  rule_code   | metric_value | threshold_value | severity 
+----------+--------------+--------------+-----------------+----------
+        1 | WASH_CYCLE   |     300.0000 |        250.0000 | MEDIUM
+        2 | WASH_CYCLE   |     300.0000 |        250.0000 | MEDIUM
+        3 | SELF_TRADE   |      25.0000 |          1.0000 | HIGH
+        4 | SELF_TRADE   |      25.0000 |          2.0000 | HIGH
+        5 | SELF_TRADE   |      25.0000 |          2.0000 | HIGH
+        6 | CANCEL_SPIKE |       5.0000 |          5.0000 | MEDIUM
+       11 | WASH_RING    |     150.0000 |        100.0000 | MEDIUM
+(7 rows)
+
+== Q13 Views: open alerts and per-account risk
+SELECT * FROM v_open_alerts ORDER BY alert_id;
+ alert_id |  rule_code   |   primary_trader    |   related_trader    | symbol | metric_value | threshold_value |            created_at            
+----------+--------------+---------------------+---------------------+--------+--------------+-----------------+----------------------------------
+        1 | WASH_CYCLE   | Northstar Capital   | Northstar Arbitrage | NVDA   |     300.0000 |        250.0000 | 2026-12-03 11:40:21.936521+05:30
+        2 | WASH_CYCLE   | Northstar Capital   | Northstar Arbitrage | NVDA   |     300.0000 |        250.0000 | 2026-12-03 13:21:17.090438+05:30
+        3 | SELF_TRADE   | Cedar Ridge Trading | Cedar Ridge Trading | AAPL   |      25.0000 |          1.0000 | 2026-12-03 13:22:24.285168+05:30
+        4 | SELF_TRADE   | Cedar Ridge Trading | Cedar Ridge Trading | AAPL   |      25.0000 |          2.0000 | 2026-12-03 13:28:00.21796+05:30
+        5 | SELF_TRADE   | Cedar Ridge Trading | Cedar Ridge Trading | AAPL   |      25.0000 |          2.0000 | 2026-12-03 13:28:28.611711+05:30
+        6 | CANCEL_SPIKE | Atlas Quant         |                     | MSFT   |       5.0000 |          5.0000 | 2026-12-03 13:29:04.320255+05:30
+       11 | WASH_RING    | Harbor Point LLC    | Osprey Holdings     | TSLA   |     150.0000 |        100.0000 | 2026-12-04 13:43:16.804869+05:30
+(7 rows)
+
+SELECT trader_name, status, alerts, open_alerts, active_restrictions, traded_qty FROM v_account_risk ORDER BY alerts DESC, traded_qty DESC;
+      trader_name      |   status   | alerts | open_alerts | active_restrictions | traded_qty 
+-----------------------+------------+--------+-------------+---------------------+------------
+ Cedar Ridge Trading   | Restricted |      3 |           3 |                   1 |        525
+ Northstar Capital     | Active     |      2 |           2 |                   0 |        750
+ Northstar Arbitrage   | Active     |      2 |           2 |                   0 |        600
+ Osprey Holdings       | Restricted |      1 |           1 |                   1 |        300
+ Harbor Point LLC      | Restricted |      1 |           1 |                   1 |        300
+ Atlas Quant           | Restricted |      1 |           1 |                   1 |          0
+ Meridian Markets      | Active     |      0 |           0 |                   0 |        550
+ Quill Street Partners | Restricted |      0 |           0 |                   1 |        300
+ Legacy Restricted     | Restricted |      0 |           0 |                   0 |          0
+(9 rows)
+
+== Q14 Window functions: running and rolling volume per instrument (the WASH_CYCLE idea)
+SELECT execution_id, symbol, executed_at, quantity,
+  SUM(quantity) OVER (PARTITION BY symbol ORDER BY executed_at) AS running_qty,
+  SUM(quantity) OVER (PARTITION BY symbol ORDER BY executed_at RANGE BETWEEN interval '90 seconds' PRECEDING AND CURRENT ROW) AS rolling_90s,
+  RANK() OVER (PARTITION BY symbol ORDER BY quantity DESC) AS size_rank,
+  LAG(sell_account_id) OVER (PARTITION BY symbol ORDER BY executed_at) AS prior_seller
+FROM executions ORDER BY symbol, executed_at;
+ execution_id | symbol |           executed_at            | quantity | running_qty | rolling_90s | size_rank | prior_seller 
+--------------+--------+----------------------------------+----------+-------------+-------------+-----------+--------------
+            2 | AAPL   | 2026-12-03 11:37:10.965111+05:30 |       40 |          40 |          40 |         1 |             
+            3 | AAPL   | 2026-12-03 11:37:13.529578+05:30 |       40 |          80 |          80 |         1 |            4
+            4 | AAPL   | 2026-12-03 11:37:13.682595+05:30 |       40 |         120 |         120 |         1 |            4
+            5 | AAPL   | 2026-12-03 11:37:13.829859+05:30 |       40 |         160 |         160 |         1 |            4
+            6 | AAPL   | 2026-12-03 11:37:14.063394+05:30 |       40 |         200 |         200 |         1 |            4
+            7 | AAPL   | 2026-12-03 11:37:15.933136+05:30 |       40 |         240 |         240 |         1 |            4
+            8 | AAPL   | 2026-12-03 11:37:16.09387+05:30  |       40 |         280 |         280 |         1 |            4
+            9 | AAPL   | 2026-12-03 11:37:16.236033+05:30 |       40 |         320 |         320 |         1 |            4
+           11 | AAPL   | 2026-12-03 13:20:31.88939+05:30  |       40 |         360 |          40 |         1 |            4
+           12 | AAPL   | 2026-12-03 13:20:51.814165+05:30 |       40 |         400 |          80 |         1 |            4
+           14 | AAPL   | 2026-12-03 13:22:24.275502+05:30 |       25 |         425 |          25 |        11 |            4
+           15 | AAPL   | 2026-12-03 13:27:18.697782+05:30 |       25 |         450 |          25 |        11 |            4
+           16 | AAPL   | 2026-12-03 13:27:28.086031+05:30 |       25 |         475 |          50 |        11 |            4
+           17 | AAPL   | 2026-12-03 13:28:00.211888+05:30 |       25 |         500 |          75 |        11 |            4
+           18 | AAPL   | 2026-12-03 13:28:28.605809+05:30 |       25 |         525 |         100 |        11 |            4
+            1 | NVDA   | 2026-12-03 11:23:38.842858+05:30 |      150 |         150 |         150 |         3 |             
+           10 | NVDA   | 2026-12-03 11:40:21.925701+05:30 |      300 |         450 |         300 |         1 |            3
+           13 | NVDA   | 2026-12-03 13:21:17.075959+05:30 |      300 |         750 |         300 |         1 |            2
+           35 | TSLA   | 2026-12-04 13:43:16.77551+05:30  |      150 |         150 |         150 |         1 |             
+           36 | TSLA   | 2026-12-04 13:43:16.791775+05:30 |      150 |         300 |         300 |         1 |            8
+           37 | TSLA   | 2026-12-04 13:43:16.79827+05:30  |      150 |         450 |         450 |         1 |            9
+(21 rows)
+
+== Q15 Recursive CTE: wash rings found by graph search in the last 7 days
+SELECT s.symbol, f.members, f.hops, f.ring_volume, ROUND(f.max_net_ratio, 3) AS max_net_ratio, f.cross_group
+FROM instruments s CROSS JOIN LATERAL find_wash_rings(s.symbol, clock_timestamp() - interval '7 days', clock_timestamp()) f;
+ symbol | members | hops | ring_volume | max_net_ratio | cross_group 
+--------+---------+------+-------------+---------------+-------------
+ TSLA   | {7,8,9} |    3 |         150 |         0.000 | t
+(1 row)
+
+== Q16 Trigger demo + transaction: a self-trade raises an alert, then everything is rolled back
+BEGIN;
+BEGIN
+WITH acct AS (SELECT account_id FROM accounts WHERE trader_name = 'Meridian Markets'),
+buy AS (INSERT INTO orders(account_id, symbol, side, price, quantity, status)
+        SELECT account_id, 'MSFT', 'BUY', 415.30, 20, 'FILLED' FROM acct RETURNING order_id, account_id),
+sell AS (INSERT INTO orders(account_id, symbol, side, price, quantity, status)
+         SELECT account_id, 'MSFT', 'SELL', 415.30, 20, 'FILLED' FROM acct RETURNING order_id)
+INSERT INTO executions(symbol, buy_order_id, sell_order_id, buy_account_id, sell_account_id, price, quantity)
+SELECT 'MSFT', buy.order_id, sell.order_id, buy.account_id, buy.account_id, 415.30, 20 FROM buy, sell;
+INSERT 0 1
+SELECT alert_id, rule_code, primary_account_id FROM trade_alerts ORDER BY alert_id DESC LIMIT 1;
+ alert_id | rule_code  | primary_account_id 
+----------+------------+--------------------
+       13 | SELF_TRADE |                  3
+(1 row)
+
+SELECT trader_name, status FROM accounts WHERE trader_name = 'Meridian Markets';
+   trader_name    |   status   
+------------------+------------
+ Meridian Markets | Restricted
+(1 row)
+
+ROLLBACK;
+ROLLBACK
+== Q17 Constraint and trigger errors (each expected to FAIL; a savepoint keeps the transaction usable)
+BEGIN;
+BEGIN
+SAVEPOINT s1;
+SAVEPOINT
+INSERT INTO orders(account_id, symbol, side, price, quantity) VALUES (1, 'NVDA', 'HOLD', 10, 1);
+psql:sql/queries.sql:93: ERROR:  new row for relation "orders" violates check constraint "orders_side_check"
+DETAIL:  Failing row contains (95, 1, NVDA, HOLD, 10.000000, 1, OPEN, 2026-12-04 14:35:25.896506+05:30).
+ROLLBACK TO SAVEPOINT s1;
+ROLLBACK
+INSERT INTO orders(account_id, symbol, side, price, quantity)
+SELECT account_id, 'NVDA', 'BUY', 134.21, 10 FROM accounts WHERE trader_name = 'Legacy Restricted';
+psql:sql/queries.sql:96: ERROR:  Order rejected: account 6 is Restricted
+CONTEXT:  PL/pgSQL function guard_new_order() line 6 at RAISE
+ROLLBACK TO SAVEPOINT s1;
+ROLLBACK
+UPDATE executions SET quantity = quantity WHERE execution_id = (SELECT min(execution_id) FROM executions);
+psql:sql/queries.sql:98: ERROR:  UPDATE on public.executions is blocked: audit history is immutable
+CONTEXT:  PL/pgSQL function immutable_audit_row() line 2 at RAISE
+ROLLBACK TO SAVEPOINT s1;
+ROLLBACK
+INSERT INTO orders(account_id, symbol, side, price, quantity) VALUES (999, 'NVDA', 'BUY', 10, 1);
+psql:sql/queries.sql:100: ERROR:  Unknown account 999
+CONTEXT:  PL/pgSQL function guard_new_order() line 5 at RAISE
+ROLLBACK;
+ROLLBACK
+== Q18 DCL: privileges of the analyst and compliance roles
+SELECT grantee, table_name, string_agg(privilege_type, ', ' ORDER BY privilege_type) AS privileges
+FROM information_schema.role_table_grants
+WHERE grantee IN ('surveillance_analyst', 'compliance_officer') AND table_name IN ('trade_alerts', 'executions', 'accounts')
+GROUP BY grantee, table_name ORDER BY grantee, table_name;
+       grantee        |  table_name  | privileges 
+----------------------+--------------+------------
+ compliance_officer   | accounts     | SELECT
+ compliance_officer   | executions   | SELECT
+ compliance_officer   | trade_alerts | SELECT
+ surveillance_analyst | accounts     | SELECT
+ surveillance_analyst | executions   | SELECT
+ surveillance_analyst | trade_alerts | SELECT
+(6 rows)
+
+== Q19 Index use: query plan of the rolling-window lookup
+EXPLAIN SELECT * FROM executions WHERE symbol = 'NVDA' AND executed_at >= clock_timestamp() - interval '90 seconds';
+                                       QUERY PLAN                                        
+-----------------------------------------------------------------------------------------
+ Bitmap Heap Scan on executions  (cost=4.17..11.30 rows=1 width=104)
+   Recheck Cond: (symbol = 'NVDA'::text)
+   Filter: (executed_at >= (clock_timestamp() - '00:01:30'::interval))
+   ->  Bitmap Index Scan on executions_symbol_time_idx  (cost=0.00..4.17 rows=3 width=0)
+         Index Cond: (symbol = 'NVDA'::text)
+(5 rows)
+
