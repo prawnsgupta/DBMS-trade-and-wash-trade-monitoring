@@ -16,7 +16,7 @@ async function knowledgeDocs():Promise<SourceDoc[]>{
 }
 
 async function schemaDocs():Promise<SourceDoc[]>{
- const sql=(await readFile(path.join(process.cwd(),'schema.sql'),'utf8')).replace(/\r\n/g,'\n');
+ const sql=(await Promise.all(['schema.sql','ring.sql'].map(f=>readFile(path.join(process.cwd(),f),'utf8').catch(()=>'')))).join('\n').replace(/\r\n/g,'\n');
  const docs:SourceDoc[]=[];
  const add=(kind:string,name:string,content:string)=>docs.push({key:`schema:${kind}:${name}`,type:'schema',title:`SQL ${kind} ${name}`,content:content.trim()});
  for(const m of sql.matchAll(/^CREATE TABLE IF NOT EXISTS (\w+) \([\s\S]*?^\);/gm))add('table',m[1],m[0]);

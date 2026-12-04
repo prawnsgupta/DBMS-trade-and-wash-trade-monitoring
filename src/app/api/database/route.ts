@@ -5,7 +5,7 @@ export const dynamic='force-dynamic';
 // Table names cannot be SQL parameters, so only these fixed identifiers are ever interpolated.
 const TABLES:Record<string,string>={
  accounts:'account_id',instruments:'symbol',orders:'order_id DESC',executions:'execution_id DESC',
- surveillance_rules:'rule_id',trade_alerts:'alert_id DESC',account_restrictions:'restriction_id DESC',rag_documents:'doc_id'
+ surveillance_rules:'rule_id',trade_alerts:'alert_id DESC',account_restrictions:'restriction_id DESC',wash_rings:'ring_id DESC',rag_documents:'doc_id'
 };
 const PAGE_SIZE=25;
 

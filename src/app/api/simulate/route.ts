@@ -33,6 +33,20 @@ export async function POST(req:Request){
         await client.query("UPDATE orders SET status='FILLED' WHERE order_id=ANY($1::bigint[])",[[buy,sell]]);
         await client.query("INSERT INTO executions(symbol,buy_order_id,sell_order_id,buy_account_id,sell_account_id,price,quantity) VALUES($1,$2,$3,$4,$5,$6,$7)",[instrument,buy,sell,a.account_id,b.account_id,134.20,300]);
         message='Linked-entity execution inserted; PostgreSQL evaluated the sliding window and restriction triggers.';
+      } else if(scenario==='wash_ring'){
+        // Three accounts with no declared link pass 150 TSLA round a loop; the WASH_RING trigger fires on the closing trade.
+        const ring=['Harbor Point LLC','Quill Street Partners','Osprey Holdings'].map(name=>accounts.find(a=>a.trader_name===name));
+        if(ring.some(a=>!a))throw new Error('Wash-ring accounts are missing. Apply ring.sql (run scripts/db.ps1 setup).');
+        const ids=ring.map(a=>Number(a!.account_id));
+        await lockAccounts([...ids].sort((x,y)=>x-y));
+        for(let i=0;i<ids.length;i++){
+          const seller=ids[i],buyer=ids[(i+1)%ids.length];
+          const buy=await addOrder(buyer,'BUY',342.10,150,'TSLA');
+          const sell=await addOrder(seller,'SELL',342.10,150,'TSLA');
+          await client.query("UPDATE orders SET status='FILLED' WHERE order_id=ANY($1::bigint[])",[[buy,sell]]);
+          await client.query("INSERT INTO executions(symbol,buy_order_id,sell_order_id,buy_account_id,sell_account_id,price,quantity) VALUES($1,$2,$3,$4,$5,$6,$7)",['TSLA',buy,sell,buyer,seller,342.10,150]);
+        }
+        message='Harbor → Quill → Osprey → Harbor: three normal-looking trades closed a loop. The WASH_RING trigger found the cycle and restricted all three accounts.';
       } else if(scenario==='self_trade'){
         const a=acct('Cedar Ridge Trading');
         await lockAccounts([Number(a.account_id)]);

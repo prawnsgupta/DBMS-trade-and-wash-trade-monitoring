@@ -31,7 +31,9 @@ export async function POST(req:Request){
  const commit=body?.commit!==false;
  if(!sql.trim()||sql.length>100_000)return NextResponse.json({error:'Enter 1–100,000 characters of SQL.'},{status:400});
  // A dry run is only a dry run if the console owns the transaction.
- if(!commit&&/(^|;)\s*(begin|commit|rollback|end|start\s+transaction|abort)\b/i.test(sql))
+ // Function bodies ($$ ... $$), strings and comments are removed first: a BEGIN inside a DO block is not a transaction.
+ const statements=sql.replace(/\$([A-Za-z_]\w*)?\$[\s\S]*?\$\1\$/g,' ').replace(/'(?:[^']|'')*'/g,"''").replace(/--[^\n]*/g,' ').replace(/\/\*[\s\S]*?\*\//g,' ');
+ if(!commit&&/(^|;)\s*(begin|commit|rollback|end|start\s+transaction|abort)\b/i.test(statements))
   return NextResponse.json({error:'Dry run cannot contain BEGIN, COMMIT or ROLLBACK: the console wraps your SQL in a transaction and rolls it back.'},{status:400});
 
  // A fresh connection per run, so session settings or temp tables never leak into the app's pool.

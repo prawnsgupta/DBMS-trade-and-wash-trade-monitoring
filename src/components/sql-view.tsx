@@ -41,6 +41,11 @@ SELECT * FROM executions WHERE symbol = 'NVDA' ORDER BY executed_at DESC LIMIT 1
  ['Triggers in the database',`SELECT event_object_table AS table_name, trigger_name, action_timing, event_manipulation
 FROM information_schema.triggers
 ORDER BY 1, 2;`],
+ ['Find wash rings (recursive CTE)',`-- Every trading loop in the last hour, per instrument, including ones below the alert threshold.
+SELECT s.symbol, f.*
+FROM instruments s
+CROSS JOIN LATERAL find_wash_rings(s.symbol, clock_timestamp() - interval '1 hour', clock_timestamp()) f
+ORDER BY f.ring_volume DESC;`],
  ['Rows per table',`SELECT relname AS table_name, n_live_tup AS approx_rows
 FROM pg_stat_user_tables ORDER BY relname;`]
 ];

@@ -83,6 +83,7 @@ switch ($Action) {
     # schema.sql seeds sample rows, so it is applied only to an empty database.
     if ($seeded -ne 't') { Invoke-Sql (Join-Path $root 'schema.sql') }
     Invoke-Sql (Join-Path $root 'rag.sql')
+    Invoke-Sql (Join-Path $root 'ring.sql')
     Write-Host "Database '$dbName' is ready. Connection string is in .env.local."
   }
   'reset' {
