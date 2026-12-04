@@ -28,6 +28,7 @@ After a reboot, run `.\scripts\db.ps1 start` first. Use `.\scripts\db.ps1 psql` 
 ## Viewing the database
 
 - **Database** page (`/database`): rows, columns, constraints, indexes and triggers of every table.
+- **SQL** page (`/sql`): run any SQL, with example queries, error positions and a dry-run mode that rolls back. It only answers on localhost; set `SQL_CONSOLE=off` to disable it.
 - pgAdmin or psql: host `localhost`, port `5433`, database `surveillance`, user `postgres`; the password is in `.env.local`.
 
 ## RAG assistant
